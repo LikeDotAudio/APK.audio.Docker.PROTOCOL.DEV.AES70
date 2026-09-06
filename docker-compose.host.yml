@@ -32,8 +32,17 @@
 # both network_mode and networks specified` -- and the base file's network is
 # declared at the top level rather than on the service for exactly that reason,
 # so this overlay needs no null to unset it.
-
-name: aes70
+#
+# THIS FILE DECLARES NO `name:`, AND THAT IS DELIBERATE. It carried one for
+# about an hour and `stacks.sh` immediately drew the consequence: that tool
+# reports one row per compose file under APK:DOCKERS/ CARRYING A TOP-LEVEL
+# `name:`, so an overlay with one is read as a stack in its own right -- and
+# since no verb drives an overlay directly, it appeared as a second
+# PROTOCOL:DEV:AES70 that was dark and undriven. That is the exact shape of the
+# fault stacks.sh exists to report, manufactured out of nothing. The four
+# sibling overlays -- APK:BareMetal's broker and hardware, APK:audio:WebPortal's
+# host and dev -- carry no `name:` for the same reason. An overlay takes the
+# project from the file it is merged onto, which is the base beside this one.
 
 services:
 

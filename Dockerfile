@@ -116,3 +116,41 @@ HEALTHCHECK --interval=60s --timeout=10s --start-period=5s --retries=3 \
 #   docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py discover
 #   docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe <host>
 CMD ["tail", "-f", "/dev/null"]
+
+# ---------------------------------------------------------------------------
+# 2. The project's website, served locally.
+#
+# `site/` beside this file is a mirror of https://aes70py.org/ taken with
+# `wget --mirror --page-requisites --convert-links` -- 8 pages, 32 files,
+# 2.4 MB, pinned in upstream.json the same way the source tree is. It is served
+# so that the workbench has a page to open: the library's own documentation,
+# release notes and examples, reachable on a bench with no route to the
+# internet, and reachable at a stable address the container manager can list.
+#
+# WHY A MIRROR AND NOT A LINK. A development container whose documentation is a
+# hyperlink is a development container that is useless on the bench this
+# ecosystem actually runs on -- the terminal machines are not browsing the web.
+# The same reasoning put nmos-cpp's dashboard in an image next door rather than
+# leaving it a page somebody had to already have.
+#
+# WHAT THE MIRROR DOES NOT CONTAIN, AND IT IS THE FIRST THING A READER WILL
+# LOOK FOR. `documentation/index.html` is a landing page whose actual class
+# reference is `https://docs.deuso.de/AES70-OCC/` -- a different host, not
+# mirrored, and off a `--no-parent` mirror's path by definition. So this serves
+# the project's SITE offline; the API reference behind it still needs a route.
+# The vendored source in aes70py/ is the offline answer to that, and it is the
+# better one: `src/aes70/controller/control_classes/` is the class list.
+#
+# THE FAVICON 404s, FAITHFULLY. Every page declares `<link rel="icon"
+# href="/favicon.ico">` and aes70py.org serves 404 for it -- from nginx, as
+# this does. The 153-byte error body wget saved was deleted rather than
+# committed as an icon; the SVG icon declared beside it is present and works.
+# A mirror that behaves differently from the thing it mirrors is worse than one
+# that reproduces a harmless fault.
+#
+# nginx:alpine AND NOT THE PYTHON IMAGE. Two containers rather than one because
+# they are two lifetimes: the workbench is restarted whenever a source edit is
+# rebuilt, and the documentation should not go away while you are reading it.
+# ---------------------------------------------------------------------------
+FROM nginx:1.29-alpine AS site
+COPY ["site", "/usr/share/nginx/html"]

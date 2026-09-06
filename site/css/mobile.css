@@ -1,0 +1,136 @@
+@media only screen
+and (max-width: 1024px) {
+  h1 {
+    font-size: 2em;
+  }
+}
+
+@media only screen
+and (max-width: 844px) {
+  .become-a-sponsor {
+    width: 100%;
+    padding: 0 15px 5px 15px;
+  }
+  .homepage main {
+    padding-top: 130px;
+  }
+  main {
+    padding-top: 0px;
+  }
+  .content.remaining.sponsorlogos article {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 20px;
+  }
+}
+
+@media only screen
+and (max-width: 390px) and (orientation: portrait) {
+  main {
+    width: 390px;
+  }
+}
+
+@media only screen
+and (max-width: 667px) {
+
+
+  .content.remaining.sponsorlogos article {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .sponsorlogos .logos img {
+    width: 100%;
+  }
+
+}
+
+@media only screen
+and (max-width: 390px) {
+  h1 {
+    font-size: 1.5em;
+  }
+  .content.strip article {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+  }
+  .content.strip article.white div {
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .content.remaining article {
+    display: block;
+  }
+
+  .terminal-container {
+    width: 390px !important;
+  }
+  [data-termynal] {
+    font-size: 10px !important;
+    padding: 45px 15px !important;
+  }
+
+  .sponsorship main {
+    padding-top: 0px;
+  }
+  .homelink {
+    top: 0px;
+  }
+  .content.remaining.single {
+    overflow-x: scroll;
+  }
+}
+
+@media only screen
+and (max-width: 667px) {
+
+
+}
+
+@media only screen
+and (max-device-width: 667px)
+and (orientation: landscape) {
+
+
+}
+
+@media only screen
+and (max-width: 666px) {
+
+
+}
+
+@media only screen
+and (max-width: 580px) {
+/* shim for smaller viewports */
+
+
+}
+
+@media only screen
+and (max-device-width: 480px) {
+/* emphasize body headings */
+
+}
+
+@media only screen
+and (max-width: 414px) {
+
+
+}
+
+@media only screen
+and (orientation: portrait) {
+
+  .column50 {
+  width: 90%;
+  margin: 0 auto;
+}
+
+}
