@@ -1,0 +1,41 @@
+# PROTOCOL:DEV:AES70 -- host networking. The overlay for mDNS discovery.
+#
+#     docker compose \
+#       -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/docker-compose.yml' \
+#       -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/docker-compose.host.yml' \
+#       up -d --build
+#     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py discover
+#
+# WHY IT EXISTS, IN ONE SENTENCE: multicast does not cross a docker bridge, so
+# `_oca._tcp.local.` is unanswerable from the default network and the probe's
+# `discover` finds nothing there however many devices are on the link.
+#
+# This is the same reason `APK:BareMetal/docker-compose.yml` runs the terminal
+# node under host networking and the same reason `Protocol-nmos` cannot live in
+# the NMOS stack -- an IS-04 discovery browser is a multicast listener, and a
+# bridge is where multicast stops. It is one fact with three consequences in
+# this repository, and this file is the third.
+#
+# WHAT IT COSTS, AND IT IS NOT NOTHING. Under `network_mode: host` the container
+# has the host's interfaces, its loopback, and every port on it. This container
+# publishes nothing and listens on nothing, so the exposure it adds is its
+# ability to REACH -- an AES70 controller on the host's network can PATCH the
+# gain of anything on that network that answers OCP.1, and OCP.1 in its plain
+# TCP form carries no authentication at all. `_ocasec._tcp` is the answer to
+# that and it needs a certificate story this workbench does not have, exactly as
+# BCP-003-01 is the answer for the NMOS bench next door. So: use this overlay
+# for a discovery run, and prefer the base file for everything else. Do not make
+# it the default.
+#
+# `network_mode: host` DELETES THE `networks:` KEY, IT DOES NOT OVERRIDE IT.
+# Compose refuses a service that declares both -- `"aes70py-dev" cannot have
+# both network_mode and networks specified` -- and the base file's network is
+# declared at the top level rather than on the service for exactly that reason,
+# so this overlay needs no null to unset it.
+
+name: aes70
+
+services:
+
+  aes70py-dev:
+    network_mode: host

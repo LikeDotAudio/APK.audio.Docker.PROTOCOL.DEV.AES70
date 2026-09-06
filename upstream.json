@@ -1,0 +1,42 @@
+{
+  "_": "PROVENANCE OF aes70py/ — this file is the pin, and nothing else in the repository records it. The vendored tree beside it is a verbatim copy of somebody else's source; without this file a later session cannot tell what it is a copy OF, and re-extracting it becomes guesswork. Re-extraction procedure is in `extract`, and it is exact rather than approximate on purpose.",
+
+  "project": "AES70py",
+  "what": "Pure-Python controller implementation of AES70 / OCA (Open Control Architecture), speaking OCP.1 over TCP. MIT.",
+  "site": "https://aes70py.org/",
+  "repository": "https://github.com/AES70py/aes70py",
+  "authors": ["William Welliver <william@welliver.org>", "Arne Goedeke <arne@deuso.de>"],
+  "license": "MIT",
+
+  "vendored": {
+    "src": "git main, verbatim, including examples/, main.py, Makefile, Pipfile",
+    "commit": "b01eee812bc4a56d83959bef98c5d9650de4a232",
+    "committed": "2026-01-29T11:48:50+01:00",
+    "subject": "add change",
+    "declared_version": "1.0.2",
+    "extracted": "2026-09-06"
+  },
+
+  "tests_came_from_somewhere_else": {
+    "_": "READ THIS BEFORE EDITING tests/. It is NOT in any git tree upstream — `git ls-files` on the repository matches nothing under tests/. It exists only inside the PyPI sdist for 1.0.3, which has no matching tag and no matching commit. It is vendored here because it is the only executable statement upstream makes about its own behaviour, and because it PASSES against the git tree beside it: 74 passed, measured 2026-09-06 on Python 3.12.3. A later bump of `vendored.commit` must re-run it rather than assume that still holds.",
+    "source": "https://files.pythonhosted.org/packages/source/a/aes70py/aes70py-1.0.3.tar.gz",
+    "sdist_version": "1.0.3",
+    "uploaded": "2026-02-27T22:30:37Z",
+    "files": ["tests/conftest.py", "tests/test_connection.py", "tests/test_events.py", "tests/test_ocp1.py", "tests/test_smoke.py", "tests/test_types.py"],
+    "measured": "74 passed in 0.60s, against commit b01eee8, Python 3.12.3, 2026-09-06"
+  },
+
+  "three_versions_and_none_of_them_agree": {
+    "_": "This is the reason the pin above names a COMMIT and not a version, and it is the trap to know about before 'upgrading' anything here. Upstream has three heads and they are mutually divergent — picking by version number picks the oldest code.",
+    "newest_git_tag": "1.0.2 — behind main by 12 commits, and carries three control classes main deleted (ocablockfactory, ocaeventhandler, ocalibrary)",
+    "newest_pypi": "1.0.3, uploaded 2026-02-27 — no git tag, no matching commit; downstream of main's class removals but WITHOUT its subscription support, and it alone carries tests/",
+    "newest_source": "git main b01eee8, 2026-01-29 — the newest CODE: 'subscriptions: initial support' plus ocp1/ocapropertychangedeventdata.py and ocp1/restwithoffset.py, which exist in neither published artifact. It still declares version 1.0.2 in pyproject.toml.",
+    "chosen": "git main, because a development container's job is the code that is being developed. The published wheels are reachable from the release page if a comparison is ever wanted."
+  },
+
+  "extract": [
+    "git clone https://github.com/AES70py/aes70py.git && git -C aes70py checkout b01eee812bc4a56d83959bef98c5d9650de4a232 && rm -rf aes70py/.git",
+    "curl -sLO https://files.pythonhosted.org/packages/source/a/aes70py/aes70py-1.0.3.tar.gz && tar xzf aes70py-1.0.3.tar.gz && cp -r aes70py-1.0.3/tests aes70py/tests",
+    "find aes70py -name __pycache__ -type d -prune -exec rm -rf {} + && rm -rf aes70py/.pytest_cache"
+  ]
+}
