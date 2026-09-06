@@ -112,9 +112,9 @@ async def _probe(host: str, port: int, timeout: float) -> int:
         print(f"  version      : {model.Version.strip()}")
 
         try:
-            role_map = await asyncio.wait_for(device.get_role_map(), timeout)
-            print(f"  objects      : {len(role_map)}")
-            for role in sorted(role_map):
+            objects_by_role = await asyncio.wait_for(device.get_role_map(), timeout)
+            print(f"  objects      : {len(objects_by_role)}")
+            for role in sorted(objects_by_role):
                 print(f"    {role}")
         except (asyncio.TimeoutError, Exception) as exc:
             # A device that answers the DeviceManager but will not enumerate is
@@ -193,13 +193,14 @@ def main() -> int:
 
     for name, help_text in (("reach", "is a TCP socket accepted?"),
                             ("probe", "does it speak OCP.1, and what is it?")):
-        p = sub.add_parser(name, help=help_text)
+        parser_for_target = sub.add_parser(name, help=help_text)
         # Optional only when AES70_DEVICE_HOST names one. An argparse default of
         # None with no environment set would otherwise turn a forgotten argument
         # into `connect(None, 50014)`, whose error names a type rather than the
         # thing that is missing.
-        p.add_argument("host", nargs="?" if DEFAULT_HOST else None, default=DEFAULT_HOST)
-        p.add_argument("port", nargs="?", type=int, default=DEFAULT_PORT)
+        parser_for_target.add_argument(
+            "host", nargs="?" if DEFAULT_HOST else None, default=DEFAULT_HOST)
+        parser_for_target.add_argument("port", nargs="?", type=int, default=DEFAULT_PORT)
 
     p_disc = sub.add_parser("discover", help="what advertises AES70 on this link?")
     p_disc.add_argument("seconds", nargs="?", type=float, default=5.0)

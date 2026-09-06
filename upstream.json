@@ -1,13 +1,14 @@
 {
   "_": "PROVENANCE OF aes70py/ — this file is the pin, and nothing else in the repository records it. The vendored tree beside it is a verbatim copy of somebody else's source; without this file a later session cannot tell what it is a copy OF, and re-extracting it becomes guesswork. Re-extraction procedure is in `extract`, and it is exact rather than approximate on purpose.",
-
   "project": "AES70py",
   "what": "Pure-Python controller implementation of AES70 / OCA (Open Control Architecture), speaking OCP.1 over TCP. MIT.",
   "site": "https://aes70py.org/",
   "repository": "https://github.com/AES70py/aes70py",
-  "authors": ["William Welliver <william@welliver.org>", "Arne Goedeke <arne@deuso.de>"],
+  "authors": [
+    "William Welliver <william@welliver.org>",
+    "Arne Goedeke <arne@deuso.de>"
+  ],
   "license": "MIT",
-
   "vendored": {
     "src": "git main, verbatim, including examples/, main.py, Makefile, Pipfile",
     "commit": "b01eee812bc4a56d83959bef98c5d9650de4a232",
@@ -16,16 +17,42 @@
     "declared_version": "1.0.2",
     "extracted": "2026-09-06"
   },
-
+  "site_mirror": {
+    "_": "PROVENANCE OF site/ — a mirror of the project's website, served by AES70-Site on 127.0.0.1:3220 so the workbench has documentation on a bench with no route to the internet. Taken with wget, not hand-edited apart from the one line named below.",
+    "source": "https://aes70py.org/",
+    "taken": "2026-09-06",
+    "command": "wget --mirror --page-requisites --adjust-extension --convert-links --no-parent --no-host-directories --reject-regex '.*\\?.*' https://aes70py.org/",
+    "size": "8 pages, 32 files, 2.4 MB",
+    "pages": [
+      "/",
+      "/documentation/",
+      "/releases/",
+      "/news/",
+      "/press/",
+      "/sponsor/",
+      "/privacy/",
+      "/impressum/"
+    ],
+    "one_edit": "--convert-links left a single absolute requisite, `href=\"https://aes70py.org/favicon.ico\"`, on all 8 pages; rewritten to `/favicon.ico` so the mirror needs no network at all. Nothing else was changed.",
+    "the_favicon_404s_and_that_is_faithful": "aes70py.org serves 404 for /favicon.ico while every page declares it. The 153-byte nginx error body wget saved was deleted rather than committed as an icon. This mirror is nginx too, so it 404s identically; the SVG icon declared beside it is present and works.",
+    "what_it_does_not_contain": "The class reference. `/documentation/` is a landing page whose actual API documentation is https://docs.deuso.de/AES70-OCC/ — a different host, and off a --no-parent mirror by definition. The offline answer to that is the vendored source: src/aes70/controller/control_classes/ IS the class list.",
+    "refresh": "Re-run the command above into an empty directory, re-apply the one favicon edit, delete the 404 body, and replace site/ wholesale. Do not hand-edit pages in place — a mirror that has been edited is not a mirror."
+  },
   "tests_came_from_somewhere_else": {
     "_": "READ THIS BEFORE EDITING tests/. It is NOT in any git tree upstream — `git ls-files` on the repository matches nothing under tests/. It exists only inside the PyPI sdist for 1.0.3, which has no matching tag and no matching commit. It is vendored here because it is the only executable statement upstream makes about its own behaviour, and because it PASSES against the git tree beside it: 74 passed, measured 2026-09-06 on Python 3.12.3. A later bump of `vendored.commit` must re-run it rather than assume that still holds.",
     "source": "https://files.pythonhosted.org/packages/source/a/aes70py/aes70py-1.0.3.tar.gz",
     "sdist_version": "1.0.3",
     "uploaded": "2026-02-27T22:30:37Z",
-    "files": ["tests/conftest.py", "tests/test_connection.py", "tests/test_events.py", "tests/test_ocp1.py", "tests/test_smoke.py", "tests/test_types.py"],
+    "files": [
+      "tests/conftest.py",
+      "tests/test_connection.py",
+      "tests/test_events.py",
+      "tests/test_ocp1.py",
+      "tests/test_smoke.py",
+      "tests/test_types.py"
+    ],
     "measured": "74 passed in 0.60s, against commit b01eee8, Python 3.12.3, 2026-09-06"
   },
-
   "three_versions_and_none_of_them_agree": {
     "_": "This is the reason the pin above names a COMMIT and not a version, and it is the trap to know about before 'upgrading' anything here. Upstream has three heads and they are mutually divergent — picking by version number picks the oldest code.",
     "newest_git_tag": "1.0.2 — behind main by 12 commits, and carries three control classes main deleted (ocablockfactory, ocaeventhandler, ocalibrary)",
@@ -33,7 +60,6 @@
     "newest_source": "git main b01eee8, 2026-01-29 — the newest CODE: 'subscriptions: initial support' plus ocp1/ocapropertychangedeventdata.py and ocp1/restwithoffset.py, which exist in neither published artifact. It still declares version 1.0.2 in pyproject.toml.",
     "chosen": "git main, because a development container's job is the code that is being developed. The published wheels are reachable from the release page if a comparison is ever wanted."
   },
-
   "extract": [
     "git clone https://github.com/AES70py/aes70py.git && git -C aes70py checkout b01eee812bc4a56d83959bef98c5d9650de4a232 && rm -rf aes70py/.git",
     "curl -sLO https://files.pythonhosted.org/packages/source/a/aes70py/aes70py-1.0.3.tar.gz && tar xzf aes70py-1.0.3.tar.gz && cp -r aes70py-1.0.3/tests aes70py/tests",
