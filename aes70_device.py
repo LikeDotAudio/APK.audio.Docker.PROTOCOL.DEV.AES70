@@ -60,8 +60,8 @@ SYNC = 0x3B
 HEADER_LEN = 9
 PROTOCOL_VERSION = 1
 
-PDU_CMD = 0        # no response wanted
-PDU_CMD_RRQ = 1    # response required
+PDU_COMMAND = 0        # no response wanted
+PDU_COMMAND_RESPONSE_REQUIRED = 1    # response required
 PDU_NOTIFICATION = 2
 PDU_RESPONSE = 3
 PDU_KEEPALIVE = 4
@@ -76,7 +76,7 @@ STATUS_NOT_IMPLEMENTED = 2
 STATUS_BAD_ONO = 6
 
 
-def oca_string(value: str) -> bytes:
+def oca_text(value: str) -> bytes:
     """OcaString: u16 COUNT OF CODEPOINTS, then the UTF-8 bytes.
 
     The length is codepoints and the payload is bytes, and for anything outside
@@ -102,12 +102,12 @@ def oca_class_identification(fields, version: int) -> bytes:
     return oca_class_id(fields) + struct.pack("!H", version)
 
 
-def oca_object_identification(ono: int, fields, version: int) -> bytes:
+def oca_identification(ono: int, fields, version: int) -> bytes:
     """OcaObjectIdentification = { ONo: u32, ClassIdentification }."""
     return struct.pack("!I", ono) + oca_class_identification(fields, version)
 
 
-def oca_list(items) -> bytes:
+def oca_sequence(items) -> bytes:
     """OcaList: u16 element count, then the elements already encoded."""
     return struct.pack("!H", len(items)) + b"".join(items)
 
@@ -117,13 +117,13 @@ def oca_list(items) -> bytes:
 # AES70 fixes the root block at object number 100 and requires the
 # DeviceManager at 1. Everything else here is this fixture's invention, and the
 # two workers exist only so that the root block has members worth enumerating.
-ONO_DEVICE_MANAGER = 1
+ONO_DEVICE = 1
 ONO_ROOT_BLOCK = 100
 ONO_GAIN = 101
 ONO_MUTE = 102
 
 CLASS_BLOCK = ([1, 1, 3], 2)
-CLASS_DEVICE_MANAGER = ([1, 3, 1], 2)
+CLASS_DEVICE = ([1, 3, 1], 2)
 CLASS_GAIN = ([1, 1, 1, 5], 2)
 CLASS_MUTE = ([1, 1, 1, 2], 2)
 
@@ -136,7 +136,7 @@ DEVICE_NAME = "APK.audio AES70 bench fixture"
 # Every object this device has, and the role each one answers with. The role is
 # what `aes70_probe.py probe` prints as its object list.
 OBJECTS = {
-    ONO_DEVICE_MANAGER: ("DeviceManager", CLASS_DEVICE_MANAGER),
+    ONO_DEVICE: ("DeviceManager", CLASS_DEVICE),
     ONO_ROOT_BLOCK: ("Root", CLASS_BLOCK),
     ONO_GAIN: ("Gain", CLASS_GAIN),
     ONO_MUTE: ("Mute", CLASS_MUTE),
@@ -164,41 +164,41 @@ def dispatch(ono: int, level: int, index: int):
     if level == 1 and index == 1:                      # GetClassIdentification
         return STATUS_OK, 1, oca_class_identification(class_fields, class_version)
     if level == 1 and index == 5:                      # GetRole
-        return STATUS_OK, 1, oca_string(role)
+        return STATUS_OK, 1, oca_text(role)
 
-    if ono == ONO_DEVICE_MANAGER:
+    if ono == ONO_DEVICE:
         if level == 3 and index == 1:                  # GetOcaVersion
             return STATUS_OK, 1, struct.pack("!H", 2)
         if level == 3 and index == 3:                  # GetSerialNumber
-            return STATUS_OK, 1, oca_string(SERIAL_NUMBER)
+            return STATUS_OK, 1, oca_text(SERIAL_NUMBER)
         if level == 3 and index == 4:                  # GetDeviceName
-            return STATUS_OK, 1, oca_string(DEVICE_NAME)
+            return STATUS_OK, 1, oca_text(DEVICE_NAME)
         if level == 3 and index == 6:                  # GetModelDescription
             # OcaModelDescription is three OcaStrings back to back and is
             # returned as ONE parameter, not three -- the struct is the
             # parameter. A count of 3 here decodes as garbage upstream.
-            return STATUS_OK, 1, (oca_string(MANUFACTURER)
-                                  + oca_string(MODEL_NAME)
-                                  + oca_string(MODEL_VERSION))
+            return STATUS_OK, 1, (oca_text(MANUFACTURER)
+                                  + oca_text(MODEL_NAME)
+                                  + oca_text(MODEL_VERSION))
 
     if ono == ONO_ROOT_BLOCK:
         if level == 3 and index == 5:                  # GetMembers
-            members = [oca_object_identification(m, *OBJECTS[m][1])
+            members = [oca_identification(m, *OBJECTS[m][1])
                        for m in ROOT_MEMBERS]
-            return STATUS_OK, 1, oca_list(members)
+            return STATUS_OK, 1, oca_sequence(members)
 
     # Anything else is answered honestly rather than guessed at.
     return STATUS_NOT_IMPLEMENTED, 0, b""
 
 
-def build_response(handle: int, status: int, param_count: int,
-                   params: bytes) -> bytes:
+def build_response(handle: int, status: int, parameter_count: int,
+                   parameters: bytes) -> bytes:
     """One OcaRsp message wrapped in its own PDU."""
-    message = (struct.pack("!I", RESPONSE_HEADER_LEN + len(params))
+    message = (struct.pack("!I", RESPONSE_HEADER_LEN + len(parameters))
                + struct.pack("!I", handle)
                + struct.pack("!B", status)
-               + struct.pack("!B", param_count)
-               + params)
+               + struct.pack("!B", parameter_count)
+               + parameters)
     return build_pdu(PDU_RESPONSE, [message])
 
 
@@ -216,17 +216,17 @@ def build_pdu(pdu_type: int, messages) -> bytes:
 
 def parse_commands(pdu_type: int, count: int, body: bytes):
     """Yield (handle, ono, level, index) for each command in a Cmd/CmdRrq PDU."""
-    pos = 0
+    position = 0
     for _ in range(count):
-        if len(body) - pos < COMMAND_HEADER_LEN:
+        if len(body) - position < COMMAND_HEADER_LEN:
             return
-        size, handle, ono, level, index = struct.unpack_from("!IIIHH", body, pos)
+        size, handle, ono, level, index = struct.unpack_from("!IIIHH", body, position)
         # size counts the whole command including its own length field, so the
         # next command starts `size` bytes on -- not COMMAND_HEADER_LEN on. A
         # command with parameters would otherwise resynchronise into its own
         # payload.
         yield handle, ono, level, index
-        pos += max(size, COMMAND_HEADER_LEN)
+        position += max(size, COMMAND_HEADER_LEN)
 
 
 def handle_frame(frame: bytes):
@@ -240,18 +240,18 @@ def handle_frame(frame: bytes):
         # aes70py sends these unprompted and drops the link without them.
         return build_pdu(PDU_KEEPALIVE, [body])
 
-    if pdu_type not in (PDU_CMD, PDU_CMD_RRQ):
+    if pdu_type not in (PDU_COMMAND, PDU_COMMAND_RESPONSE_REQUIRED):
         return b""
 
     out = []
     for handle, ono, level, index in parse_commands(pdu_type, count, body):
-        status, param_count, params = dispatch(ono, level, index)
-        if pdu_type == PDU_CMD_RRQ:
-            out.append(build_response(handle, status, param_count, params))
+        status, parameter_count, parameters = dispatch(ono, level, index)
+        if pdu_type == PDU_COMMAND_RESPONSE_REQUIRED:
+            out.append(build_response(handle, status, parameter_count, parameters))
     return b"".join(out)
 
 
-class Ocp1Handler(socketserver.BaseRequestHandler):
+class Ocp1Connection(socketserver.BaseRequestHandler):
     """One TCP connection. OCP.1 is a stream, so frames are reassembled here:
     a read boundary is not a message boundary and treating it as one is what
     makes a device work under a probe and fail under a real controller."""
@@ -306,10 +306,10 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 def serve(host: str, port: int, ready: threading.Event = None):
-    server = Server((host, port), Ocp1Handler)
+    server = Server((host, port), Ocp1Connection)
     actual = server.server_address[1]
     print(f"AES70 device fixture listening on {host}:{actual}", flush=True)
-    print(f"  DeviceManager ONo {ONO_DEVICE_MANAGER} · root block ONo "
+    print(f"  DeviceManager ONo {ONO_DEVICE} · root block ONo "
           f"{ONO_ROOT_BLOCK} · members {list(ROOT_MEMBERS)}", flush=True)
     if ready is not None:
         ready.actual_port = actual
@@ -331,9 +331,9 @@ def self_test() -> int:
         if got != want:
             failures.append(f"{name}: got {got!r}, want {want!r}")
 
-    check("oca_string ascii", oca_string("AB"), b"\x00\x02AB")
-    # Two codepoints, three UTF-8 bytes -- the asymmetry oca_string documents.
-    check("oca_string non-ascii", oca_string("Aé"), b"\x00\x02A\xc3\xa9")
+    check("oca_text ascii", oca_text("AB"), b"\x00\x02AB")
+    # Two codepoints, three UTF-8 bytes -- the asymmetry oca_text documents.
+    check("oca_text non-ascii", oca_text("Aé"), b"\x00\x02A\xc3\xa9")
     check("class id 1.1.3", oca_class_id([1, 1, 3]),
           b"\x00\x03\x00\x01\x00\x01\x00\x03")
 
@@ -342,16 +342,16 @@ def self_test() -> int:
     check("pdu size excludes sync only", struct.unpack_from("!I", pdu, 3)[0],
           len(pdu) - 1)
 
-    status, count, params = dispatch(ONO_DEVICE_MANAGER, 3, 6)
+    status, count, parameters = dispatch(ONO_DEVICE, 3, 6)
     check("GetModelDescription status", status, STATUS_OK)
     check("GetModelDescription is one parameter", count, 1)
-    check("GetModelDescription payload", params,
-          oca_string(MANUFACTURER) + oca_string(MODEL_NAME)
-          + oca_string(MODEL_VERSION))
+    check("GetModelDescription payload", parameters,
+          oca_text(MANUFACTURER) + oca_text(MODEL_NAME)
+          + oca_text(MODEL_VERSION))
 
-    status, count, params = dispatch(ONO_ROOT_BLOCK, 3, 5)
+    status, count, parameters = dispatch(ONO_ROOT_BLOCK, 3, 5)
     check("GetMembers status", status, STATUS_OK)
-    check("GetMembers count", struct.unpack_from("!H", params, 0)[0],
+    check("GetMembers count", struct.unpack_from("!H", parameters, 0)[0],
           len(ROOT_MEMBERS))
 
     # The two (3, 6)s must not collide: same method id, different class.
@@ -365,15 +365,15 @@ def self_test() -> int:
     # A command PDU in, a response PDU out.
     command = (struct.pack("!I", COMMAND_HEADER_LEN)
                + struct.pack("!I", 7)
-               + struct.pack("!I", ONO_DEVICE_MANAGER)
+               + struct.pack("!I", ONO_DEVICE)
                + struct.pack("!H", 3) + struct.pack("!H", 6)
                + struct.pack("!B", 0))
-    reply = handle_frame(build_pdu(PDU_CMD_RRQ, [command]))
+    reply = handle_frame(build_pdu(PDU_COMMAND_RESPONSE_REQUIRED, [command]))
     check("reply is a response pdu", reply[3 + 4], PDU_RESPONSE)
     check("reply echoes the handle", struct.unpack_from("!I", reply, 14)[0], 7)
 
     # A command with no response required must produce nothing at all.
-    check("plain command is silent", handle_frame(build_pdu(PDU_CMD, [command])),
+    check("plain command is silent", handle_frame(build_pdu(PDU_COMMAND, [command])),
           b"")
 
     for line in failures:
