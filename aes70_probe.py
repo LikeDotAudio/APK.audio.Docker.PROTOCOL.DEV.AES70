@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
 """The one-question probe for AES70: is a device there, and what is it?
 
 Runs inside AES70-Dev or on a host that has aes70py importable. Three

@@ -1,3 +1,4 @@
+// Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
 /**
  * termynal.js
  * A lightweight, modern and extensible animated terminal window, using
