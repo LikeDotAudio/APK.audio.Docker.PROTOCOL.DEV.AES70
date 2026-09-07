@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
+# MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 """The smallest thing on this bench that ANSWERS OCP.1 rather than asking it.
 
     python3 'APK:DOCKERS/PROTOCOL:DEV:AES70/aes70_device.py'
