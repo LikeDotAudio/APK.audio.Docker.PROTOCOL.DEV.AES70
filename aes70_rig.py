@@ -33,11 +33,11 @@ say you meant it, and it says so in the output. CLAUDE.md section 5: a missing
 path is a hard failure, and three production outages here came from the other
 habit.
 
-NOT WIRED INTO check.sh, ON PURPOSE AND ONLY FOR NOW. There is no `aes70-rig`
-lane yet -- `.apk.scripts/check.sh` was held by another session on the day this
-landed and adding a lane is an edit to that file. Until then this is run by
-hand, and the wiring is carved as its own plan rather than left as a comment
-nobody reads. Do not assume a green bench has run this.
+WIRED INTO check.sh AS `aes70-rig`, WHICH READS THE EXIT CODE. 0 is all seven
+steps. 2 is the six wire steps holding with the seventh DECLINED because
+AES70-Dev is not up -- the lane prints that reason and passes; a person still
+gets a non-zero and no false green. 1 is a step that actually FAILED, under
+either invocation, and the lane is red on it. PLAN-664.01.
 """
 
 import argparse
@@ -71,6 +71,14 @@ EXPECT_NAME = "Bench Fixture"
 EXPECT_MEMBER_ROLES = ["Gain", "Mute"]
 
 _step = 0
+
+# The exit code for "every wire step held and the seventh was DECLINED", which
+# is what `--no-container` means. Non-zero, so a person running this by hand
+# still cannot read a partial run as a pass and `&& echo ok` still stays quiet;
+# distinguishable from 1, so `check.sh aes70-rig` can tell a declined seventh
+# step from a step that failed. A lane that could not tell them apart would be
+# green on a broken fixture every time AES70-Dev happened to be down.
+NOT_GRADED = 2
 
 
 class RigError(Exception):
@@ -367,7 +375,7 @@ def main():
 
     if args.no_container:
         print("\nthe fixture holds at the wire, and was NOT graded by aes70py")
-        return 1
+        return NOT_GRADED
     print("\nall steps held: this bench answers OCP.1, and the vendored "
           "controller agrees")
     return 0
