@@ -24,7 +24,7 @@
 #
 # IT IS DRIVEN BY `for_each_stack`, AS THE SIXTH STACK. `up.sh`, `down.sh`,
 # `status.sh` and `rebuild-all.sh` all reach it, and `COMPOSE_AES70` in
-# `Docker:Management/docker scripts/_common.sh` is its own array with its own
+# `Docker:Management/SRC/docker scripts/_common.sh` is its own array with its own
 # place in the ordering -- which is the price that file's note charges for a
 # widening, paid rather than skipped.
 #
