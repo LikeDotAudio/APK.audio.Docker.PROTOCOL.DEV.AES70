@@ -6,7 +6,7 @@
 # next door. AES70py is a pure-Python CONTROLLER implementation of AES70 / OCA,
 # speaking OCP.1 over TCP. https://aes70py.org/
 #
-#     ./'APK:DOCKERS/Docker:Management/SRC/docker scripts/up.sh'   # with the bench
+#     ./'APK:DOCKERS/DockTor/SRC/docker scripts/up.sh'   # with the bench
 #     docker exec -it AES70-Dev bash
 #     docker exec -it AES70-Dev python3 -m pytest /opt/aes70/aes70py/tests -q
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe 10.0.0.42
@@ -24,7 +24,7 @@
 #
 # IT IS DRIVEN BY `for_each_stack`, AS THE SIXTH STACK. `up.sh`, `down.sh`,
 # `status.sh` and `rebuild-all.sh` all reach it, and `COMPOSE_AES70` in
-# `Docker:Management/SRC/docker scripts/_common.sh` is its own array with its own
+# `DockTor/SRC/docker scripts/_common.sh` is its own array with its own
 # place in the ordering -- which is the price that file's note charges for a
 # widening, paid rather than skipped.
 #
