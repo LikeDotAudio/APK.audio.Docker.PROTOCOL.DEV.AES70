@@ -6,14 +6,14 @@
 # next door. AES70py is a pure-Python CONTROLLER implementation of AES70 / OCA,
 # speaking OCP.1 over TCP. https://aes70py.org/
 #
-#     ./'APK:DOCKERS/Docker:Management/docker scripts/up.sh'   # with the bench
+#     ./'APK:DOCKERS/Docker:Management/SRC/docker scripts/up.sh'   # with the bench
 #     docker exec -it AES70-Dev bash
 #     docker exec -it AES70-Dev python3 -m pytest /opt/aes70/aes70py/tests -q
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe 10.0.0.42
 #     xdg-open http://127.0.0.1:3220/                          # the project site
 #
 #     # …or this stack alone:
-#     docker compose -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/docker-compose.yml' up -d --build
+#     docker compose -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' up -d --build
 #
 # `--build`, EVERY TIME. Nothing here is bind-mounted -- the source is COPYed
 # into the image, because a bind whose source crosses a colon is refused by the
@@ -67,8 +67,8 @@ services:
   # 1. The workbench.
   aes70py-dev:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../SRC
+      dockerfile: ../Docker/Dockerfile
       target: aes70py
       args:
         # The caller's, so nothing written in the container comes back out of it
@@ -131,8 +131,8 @@ services:
   # mechanism the sandbox is found by.
   aes70-site:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../SRC
+      dockerfile: ../Docker/Dockerfile
       target: site
     image: aes70py-site:local
     container_name: AES70-Site

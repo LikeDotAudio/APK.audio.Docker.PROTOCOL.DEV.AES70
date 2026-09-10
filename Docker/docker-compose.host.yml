@@ -1,8 +1,8 @@
 # PROTOCOL:DEV:AES70 -- host networking. The overlay for mDNS discovery.
 #
 #     docker compose \
-#       -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/docker-compose.yml' \
-#       -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/docker-compose.host.yml' \
+#       -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' \
+#       -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/Docker/docker-compose.host.yml' \
 #       up -d --build
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py discover
 #
