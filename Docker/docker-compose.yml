@@ -1,64 +1,36 @@
-# PROTOCOL:DEV:AES70 -- the AES70 development workbench. Two containers.
-#
-# WHAT IS IN IT: the AES70py source tree (aes70py/ beside this file, a verbatim
-# copy of github.com/AES70py/aes70py pinned in upstream.json), installed
-# editable into Python 3.12, with its test suite, its examples, and the probe
-# next door. AES70py is a pure-Python CONTROLLER implementation of AES70 / OCA,
-# speaking OCP.1 over TCP. https://aes70py.org/
-#
+# PROTOCOL:DEV:AES70 — the AES70 development workbench. Two containers.
 #     ./'APK:DOCKERS/DockTor/SRC/docker scripts/up.sh'   # with the bench
 #     docker exec -it AES70-Dev bash
 #     docker exec -it AES70-Dev python3 -m pytest /opt/aes70/aes70py/tests -q
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe 10.0.0.42
-#     xdg-open http://127.0.0.1:3220/                          # the project site
-#
-#     # …or this stack alone:
+#     xdg-open http://127.0.0.1:3220/                    # the project site
 #     docker compose -f 'APK:DOCKERS/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' up -d --build
-#
-# `--build`, EVERY TIME. Nothing here is bind-mounted -- the source is COPYed
-# into the image, because a bind whose source crosses a colon is refused by the
-# daemon on this engine even in compose's long form. `APK:DOCKERS/README.md`
-# rule 2 carries the error text and the Dockerfile header carries the
-# consequence. For a DEVELOPMENT container that is the sharp edge: an edit to
-# aes70py/ is invisible to a running container until the image is rebuilt.
-#
-# IT IS DRIVEN BY `for_each_stack`, AS THE SIXTH STACK. `up.sh`, `down.sh`,
-# `status.sh` and `rebuild-all.sh` all reach it, and `COMPOSE_AES70` in
-# `DockTor/SRC/docker scripts/_common.sh` is its own array with its own
-# place in the ordering -- which is the price that file's note charges for a
-# widening, paid rather than skipped.
-#
-# THIS FILE ARGUED THE OPPOSITE WHEN IT WAS WRITTEN, and the old reasoning is
-# stated here rather than deleted because it is still the test a SEVENTH stack
-# has to pass. It read: nothing on the bench depends on this stack and it
-# depends on nothing on the bench, so `up.sh` starting it would add a container
-# to every bench that is developing nothing. The first half is still true of the
-# workbench container. What changed is that the stack is no longer only a
-# workbench -- `aes70-site` publishes 3220 and serves the library's own
-# documentation, which IS something a person at this bench opens, and a page
-# that is only there when somebody remembered to type a compose command is a
-# page nobody finds. That is the same argument the manager's dashboard is built
-# on, one stack over.
-#
-# WHAT IT STILL DOES NOT DO, and this has to survive an edit: it declares no
-# dependency on any other stack and no other stack depends on it. Its ordering
-# argument is therefore for a stable log and nothing more -- see the per-stack
-# verdict in `_common.sh`, which is where that reasoning is kept so the next
-# person editing the order reads it.
-#
-# ITS OWN COMPOSE PROJECT, `aes70`, for the reason Server:Discovery:NMOS/ states
-# for `nmos`: the four other stacks share `apk-audio` so their containers clump
-# as one group, and this is not an APK.audio component. AES70py is somebody
-# else's MIT library that we are developing against. Folding it into `apk-audio`
-# is what would make a reader take it for something we ship. The container name
-# says the same thing a second way -- `AES70-Dev`, not `APK-`.
-#
-# THERE IS NO DEVICE IN THIS STACK, AND THERE CANNOT YET BE ONE. The sibling
-# NMOS bench ships a mock node because nmos-cpp publishes one; AES70 has no
-# equivalent published container, and upstream's own pyproject.toml excludes a
-# directory called `aes70-device-emulator` from its sdist that exists in no
-# public tree. So a controller here has nothing on the bench to control: point
-# it at real hardware on the LAN. That gap is the roadmap item, not a bug.
+# WHAT IS IN IT: the AES70py source tree (a verbatim copy pinned in
+# upstream.json) installed editable into Python 3.12, with its test suite, its
+# examples and the probe next door. AES70py is a pure-Python CONTROLLER
+# implementation of AES70 / OCA over OCP.1.
+# ⚠️ `--build`, EVERY TIME. Nothing is bind-mounted — the source is COPYed into
+#    the image, because a bind whose source crosses a colon is refused by the
+#    daemon even in compose long form. For a DEVELOPMENT container that is the
+#    sharp edge: an edit to aes70py/ is invisible until the image is rebuilt.
+# DRIVEN BY for_each_stack as the sixth stack, through COMPOSE_AES70 with its own
+# place in the ordering.
+# THIS FILE ARGUED THE OPPOSITE WHEN WRITTEN, and the old reasoning is kept
+# because it is still the test a SEVENTH stack has to pass: nothing on the bench
+# depends on this stack and it depends on nothing, so `up.sh` starting it adds a
+# container to every bench developing nothing. What changed is that the stack is
+# no longer only a workbench — aes70-site publishes 3220 and serves the library
+# own documentation, and a page that is only there when somebody remembered a
+# compose command is a page nobody finds.
+# WHAT IT STILL DOES NOT DO: declare a dependency in either direction. Its
+# ordering is for a stable log and nothing more.
+# ITS OWN PROJECT `aes70`: AES70py is somebody else MIT library we develop
+# against, and folding it into apk-audio would make a reader take it for
+# something we ship. The container name says it a second way — AES70-Dev.
+# THERE IS NO DEVICE IN THIS STACK AND THERE CANNOT YET BE ONE: AES70 has no
+# published mock equivalent to nmos-cpp, and upstream own pyproject excludes an
+# `aes70-device-emulator` that exists in no public tree. So a controller here
+# has nothing on the bench to control — point it at real hardware on the LAN.
 
 name: aes70
 
@@ -71,64 +43,46 @@ services:
       dockerfile: ../Docker/Dockerfile
       target: aes70py
       args:
-        # The caller's, so nothing written in the container comes back out of it
-        # root-owned. `_common.sh` exports both; the defaults are for a hand
-        # `docker compose` run outside it.
+        # The caller, so nothing written in the container comes back out of it
+        # root-owned. _common.sh exports both; the defaults are for a hand run.
         APKAUDIO_UID: "${APKAUDIO_UID:-1000}"
         APKAUDIO_GID: "${APKAUDIO_GID:-1000}"
     image: aes70py-dev:local
     container_name: AES70-Dev
     restart: unless-stopped
 
-    # NO `ports:` ON THIS CONTAINER, AND NOTHING IS MISSING. A controller is a
-    # client: it opens outbound TCP to a device's OCP.1 port and listens on
-    # nothing. An empty ports list here is the accurate statement. The 3220
-    # below belongs to `aes70-site`, which is a different container for a
-    # different reason -- see its block.
+    # NO `ports:` ON THIS CONTAINER, AND NOTHING IS MISSING: a controller is a
+    # client — it opens outbound TCP to a device OCP.1 port and listens on
+    # nothing. The 3220 below belongs to aes70-site.
 
     environment:
-      # WHERE THE DEVICE IS. Read by aes70_probe.py's defaults and by anything
-      # you write in the container, so a session does not spell an address into
-      # a script that then gets committed.
-      #
-      # 50014 AND NOT 65000, AND THE DIFFERENCE IS THIS REPOSITORY'S. AES70
-      # assigns no port and IANA has not either. Upstream's examples/demo.py
-      # and main.py connect to 65000, which is what aes70_probe.py falls back
-      # to at a checkout. But the bench's OWN AES70 agent --
-      # `APK:DOCKERS/APK:BareMetal/Audio:AES70/config.ini`, published retained
-      # at APK.audio/System/Protocols/aes70 -- targets 50014, and a container
-      # inside this ecosystem should default to the number the ecosystem uses.
-      # Both produce an identical timeout when wrong, which is why neither is
-      # left to be remembered.
+      # WHERE THE DEVICE IS, read by aes70_probe.py defaults and by anything you
+      # write in the container, so a session does not spell an address into a
+      # script that then gets committed.
+      # 50014 AND NOT 65000: AES70 assigns no port and neither has IANA.
+      # Upstream examples connect to 65000, which is what aes70_probe.py falls
+      # back to at a checkout — but the bench own AES70 agent targets 50014, and
+      # a container inside this ecosystem should default to the number the
+      # ecosystem uses. Both produce an identical timeout when wrong.
       AES70_DEVICE_HOST: "${AES70_DEVICE_HOST:-}"
       AES70_DEVICE_PORT: "${AES70_DEVICE_PORT:-50014}"
 
-    # `docker exec -it` wants both, and a development container that cannot give
-    # you an interactive shell is not one. Without `tty` the prompt renders
-    # without line editing; without `stdin_open` a heredoc into python3 hangs.
+    # `docker exec -it` wants both: without tty the prompt renders with no line
+    # editing, without stdin_open a heredoc into python3 hangs.
     stdin_open: true
     tty: true
 
-  # 2. The project's website, served locally -- the page this stack has to open.
-  #
-  # `site/` is a mirror of https://aes70py.org/, pinned in upstream.json beside
-  # the source pin. The Dockerfile's `site` target says why it is a mirror and
-  # not a hyperlink, and what the mirror does not contain.
-  #
-  # A SEPARATE CONTAINER, not a second process in the workbench. They have
-  # different lifetimes: the workbench is recreated on every `--build` of a
-  # source edit, and documentation that disappears while you are reading it is
-  # the thing that makes people keep a browser tab on the real internet instead.
-  #
-  # IT GETS NO ROW IN `endpoints.sh`, AND THAT IS THE SAME DECISION NMOS-Sandbox
-  # GOT. That table's own header draws the line: "is it ours" and "is it an
-  # address this ecosystem answers on" are different questions, and it only ever
-  # asked the second. A mirror of somebody else's project site is scaffolding
-  # for this bench, not an address APK.audio answers on. Leaving it out does not
-  # hide it -- the dashboard draws a fallback launcher for every published port
-  # the table does not declare, and `page-titles.sh` names it from the page's
-  # own <title>, which here reads `AES70 Python Library`. That is exactly the
-  # mechanism the sandbox is found by.
+  # 2. The project website, served locally — the page this stack has to open.
+  # `site/` is a mirror of aes70py.org, pinned in upstream.json beside the
+  # source pin.
+  # A SEPARATE CONTAINER, not a second process in the workbench: the workbench is
+  # recreated on every --build of a source edit, and documentation that
+  # disappears while you are reading it is what makes people keep a browser tab
+  # on the real internet instead.
+  # IT GETS NO ROW IN endpoints.sh, the same decision NMOS-Sandbox got: that
+  # table asks "is this an address the ecosystem answers on", and a mirror of
+  # somebody else project site is bench scaffolding. The dashboard still finds
+  # it through the fallback launcher and page-titles.sh.
   aes70-site:
     build:
       context: ../SRC
@@ -138,14 +92,12 @@ services:
     container_name: AES70-Site
     restart: unless-stopped
     ports:
-      # 3220, LOOPBACK. Loopback for the reason the NMOS bench publishes
-      # everything that way -- a bench service is not a thing to put on the LAN
-      # without deciding to. 3220 because 3208-3218 are the NMOS bench's and
-      # this is the next free number in the same block, so a reader scanning
-      # `docker ps` sees the two protocol benches numbered together.
+      # 3220, LOOPBACK — a bench service is not a thing to put on the LAN
+      # without deciding to. 3220 because 3208-3218 are the NMOS bench and this
+      # is the next free number in the same block.
       - "127.0.0.1:3220:80"
     healthcheck:
-      # The PAGE, not the port. A listening nginx with an empty root answers on
+      # The PAGE, not the port: a listening nginx with an empty root answers on
       # the socket and 404s on the read, and those look identical from outside.
       test: ["CMD", "wget", "--spider", "-q", "http://localhost/index.html"]
       interval: 30s
@@ -154,13 +106,12 @@ services:
       start_period: 5s
 
 # DEFAULT BRIDGE NETWORKING, NAMED. The device this controller talks to is not
-# in this project, so there is nothing here for a shared network to reach -- but
-# the name keeps `docker network ls` readable and keeps this stack off any
-# network the ecosystem's own containers resolve names on.
-#
-# MULTICAST DOES NOT CROSS THIS. `aes70_probe.py discover` finds nothing here,
-# by design of the bridge and not by fault of the probe; docker-compose.host.yml
-# is the overlay for that and says so at length.
+# in this project, so there is nothing for a shared network to reach — but the
+# name keeps `docker network ls` readable and keeps this stack off any network
+# the ecosystem own containers resolve names on.
+# MULTICAST DOES NOT CROSS THIS: `aes70_probe.py discover` finds nothing here by
+# design of the bridge, not by fault of the probe. docker-compose.host.yml is
+# the overlay for that.
 networks:
   default:
     name: aes70
