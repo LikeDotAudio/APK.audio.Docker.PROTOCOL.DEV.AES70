@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES60 Core Audio Metadata & Sampler.Like.Audio (APK) Integration Summary</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px;
+        }
+        .header {
+            border-bottom: 3px solid #0284c7;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #0f172a;
+            font-size: 28px;
+            margin: 0 0 10px 0;
+        }
+        .meta-bar {
+            font-size: 14px;
+            color: #64748b;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .meta-item {
+            font-weight: 500;
+        }
+        h2 {
+            color: #0369a1;
+            font-size: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-top: 35px;
+            margin-bottom: 15px;
+        }
+        h3 {
+            color: #334155;
+            font-size: 16px;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+        p, li {
+            font-size: 14px;
+            color: #334155;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            background-color: #f8fafc;
+        }
+        .card h4 {
+            margin: 0 0 8px 0;
+            color: #0f172a;
+            font-size: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 13px;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        code {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12px;
+        }
+        .footer {
+            margin-top: 50px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        @media print {
+            body { padding: 0; }
+            .card { break-inside: avoid; }
+            table { break-inside: auto; }
+            tr { break-inside: avoid; break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="badge">Sampler.Like.Audio Architectural Brief</span>
+        <h1>AES60 Core Audio Metadata & Sampler.Like.Audio (APK) Integration Summary</h1>
+        <div class="meta-bar">
+            <div class="meta-item">Author: Anthony P. Kuzub (APK)</div>
+            <div class="meta-item">Project: Sampler.Like.Audio</div>
+            <div class="meta-item">Domain: AES Standards - Lenses / AES60 Metadata</div>
+            <div class="meta-item">Date: August 2026</div>
+        </div>
+    </div>
+
+    <section>
+        <h2>1. Executive Overview</h2>
+        <div style="border-left:4px solid #b8860b;background:#fffaf0;padding:12px 16px;margin:16px 0;color:#222">
+            <strong>Status — what of this is built, as of 2026-09-04.</strong>
+            This document is an <strong>architectural mapping</strong>, and most of it is a design
+            rather than a description. One layer of it exists:
+            <ul style="margin:8px 0 0 0">
+                <li><strong>Built — the BWF container layer.</strong>
+                    <code>sample_analyzer_rs/src/Encoders/bwf.rs</code> reads and writes
+                    <code>bext</code> v2, <code>iXML</code> and <code>axml</code>, leaving the
+                    <code>data</code> chunk byte-identical. Proved against three readers that are
+                    not ours (<code>ffprobe</code> 6.1, Python <code>wave</code>, an independent
+                    offset walk). <em>PLAN-318.01 items 1–2.</em></li>
+                <li><strong>Built — the loudness join.</strong> Three of the five <code>bext</code>
+                    v2 fields carry measured values: integrated LUFS, loudness range and true peak.
+                    The other two (<code>MaxMomentaryLoudness</code>,
+                    <code>MaxShortTermLoudness</code>) are written as the <code>0x7FFF</code>
+                    &ldquo;not measured&rdquo; encoding, never as zero. <em>PLAN-313.01,
+                    PLAN-318.01.</em></li>
+                <li><strong>Not built — everything below the container.</strong> AES31-4 ADL region
+                    events, choke-group note-off routing, velocity-layer metadata and AES-X098C
+                    <code>processEvent</code> have no implementation on either end. Nothing yet
+                    writes a chunk into a sample in
+                    <code>SAMPLE and PLAY/</code>: the encoder exists and is not called from the
+                    sampler.</li>
+                <li><strong>Undecided — which revision.</strong> AES-X098C and AES-X230 are held
+                    here as committee drafts and manuscript templates. Conforming to a draft is
+                    legitimate; recording which revision is not optional, and it has not been
+                    recorded. <em>PLAN-318.01 item 5.</em></li>
+            </ul>
+            Read the sections below as the target, not the tree.
+        </div>
+        <p>This document synthesizes the <strong>AES60 Core Audio Metadata</strong> standard and its broader ecosystem of AES technical metadata standards (including AES31, AES41, AES-X098C, iXML, and AES-X230), establishing an architectural mapping for the <strong>Sampler.Like.Audio (APK)</strong> software sampler engine and sample library structure.</p>
+        <p>By harmonizing classic hardware sampler workflows (pad banks, choke/mute groups, keygroup program chromamapping, velocity switching, zero-crossing chop points) with formal standards-compliant audio object schemas, Sampler.Like.Audio <em>is intended to</em> deliver lossless session transfer, non-destructive editing provenance and archival integrity. <strong>The container layer that all of it rests on now exists; the mapping above it does not.</strong> See the status note at the top.</p>
+    </section>
+
+    <section>
+        <h2>2. Core Metadata Standards Matrix</h2>
+        <div class="card-grid">
+            <div class="card">
+                <h4>AES60-2011 & EBU Tech 3293</h4>
+                <p>Core Audio Metadata framework defining Dublin Core based metadata elements for broadcast and studio audio objects (title, creator, format, channel assignment, rights).</p>
+            </div>
+            <div class="card">
+                <h4>AES31 (Parts 1 - 4)</h4>
+                <p>Digital audio file interchange, FAT32 disk formatting, Broadcast Wave Format (BWF), Simple Project Exchange (ADL), and XML-based Audio Decision Lists.</p>
+            </div>
+            <div class="card">
+                <h4>AES41 (Parts 1 - 5)</h4>
+                <p>In-band embedded metadata within PCM audio sample LSBs for recoding decision data, MPEG Layer II, AAC, Dolby E, and EBU loudness/true-peak parameters.</p>
+            </div>
+            <div class="card">
+                <h4>AES-X098C & iXML</h4>
+                <p>Administrative & structural processing history for audio objects (signal graph, hardware chain, DSP transformations), combined with location recording track/take metadata.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Sampler.Like.Audio (APK) Architecture & AES Metadata Mapping</h2>
+        <p>The <strong>Sampler.Like.Audio (APK)</strong> engine structures digital sample playback, pad performance, and sample library management into standardized metadata nodes:</p>
+        
+        <h3>Pad & Voice Engine Mapping</h3>
+        <ul>
+            <li><strong>Pad & Program Objects (APK 404 - 484)</strong>: Each pad kit (e.g., Kick, Snare, Closed Hat, Open Hat, Toms) is assigned an AES60 <code>audioTrack</code> and <code>channelIndex</code>, maintaining explicit track function metadata.</li>
+            <li><strong>Velocity Layering (Up to 4 Layers per Pad)</strong> <em>(designed, not built)</em>: multi-velocity sample layers <em>would map</em> to AES60 technical metadata parameters, enabling dynamic response curves. No encoder writes them today.</li>
+            <li><strong>Mute / Choke Groups</strong> <em>(designed, not built)</em>: explicit note-off routing <em>would be</em> defined in AES31 ADL event decision structures to handle real-time voice choking (e.g. Open Hi-Hat cut by Closed Hi-Hat). There is no ADL emitter.</li>
+            <li><strong>Non-Destructive Slice Points</strong> <em>(designed, not built)</em>: chop-mode slices (start, end, loop, zero-crossing) <em>would be</em> recorded as AES31 XML ADL region events without modifying the underlying <code>.wav</code>. The non-destructive property is already proved at the container layer — adding <code>bext</code>, <code>iXML</code> and <code>axml</code> leaves the <code>data</code> chunk byte-identical — but the region events themselves do not exist.</li>
+        </ul>
+
+        <h3>Preservation & Processing History (AES-X098C)</h3>
+        <p><em>(Designed, not built.)</em> Every audio processing action performed inside the editor (bit-crushing, 12-bit decimation, analog filter modelling, ADSR envelopes, pitch-shifting) <em>would be</em> tracked as a <code>processEvent</code> within an AES-X098C compliant XML signal-graph record. This is a constraint on the editor before it is a serializer: every edit has to emit an event as it happens, and retrofitting it afterwards produces a signal graph missing the edits nobody instrumented. Nothing in the sampler emits one today.</p>
+    </section>
+
+    <section>
+        <h2>4. Complete Directory Inventory (28 AES Standards Files)</h2>
+        <p>The table below catalogues all 28 specification documents and reference materials residing in <code>Documentation/AES Standards - Lenses/AES60/AES 60 - META DATA/</code>:</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Format</th>
+                    <th>Size</th>
+                    <th>Standard Title & Functional Scope</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><code>aes60-2011-f.pdf</code></td><td>PDF</td><td>778 KB</td><td>AES60-2011: Core Audio Metadata Standard (EBU Core base)</td></tr>
+                <tr><td><code>AES60_EBUtech3293v1_8.pdf</code></td><td>PDF</td><td>1.27 MB</td><td>EBU Tech 3293 v1.8: EBUCore Specification (Foundation for AES60)</td></tr>
+                <tr><td><code>ExtendAES60.pdf</code></td><td>PDF</td><td>183 KB</td><td>AES60 - Extending EBU Core XML Schemas (NRK Technical Guidelines)</td></tr>
+                <tr><td><code>aes31-1-2001-s2012-f.pdf</code></td><td>PDF</td><td>465 KB</td><td>AES31-1: Network & File Transfer — Part 1: Disk Format</td></tr>
+                <tr><td><code>aes31-2-2019-f.pdf</code></td><td>PDF</td><td>429 KB</td><td>AES31-2: Broadcast Wave Format (BWF) File Interchange</td></tr>
+                <tr><td><code>aes31-3-2008-r2019-f.pdf</code></td><td>PDF</td><td>611 KB</td><td>AES31-3: Simple Project Exchange (Edit Decision List / ADL)</td></tr>
+                <tr><td><code>aes31-4-2015-f.pdf</code></td><td>PDF</td><td>486 KB</td><td>AES31-4: XML Implementation of Audio Decision Lists (ADL XML)</td></tr>
+                <tr><td><code>aes31-4-151112-pcfc-sec.pdf</code></td><td>PDF</td><td>549 KB</td><td>Draft AES31-4: Committee Draft for ADL XML Revision</td></tr>
+                <tr><td><code>aes41-1-2012-r2017-f.pdf</code></td><td>PDF</td><td>522 KB</td><td>AES41-1: Audio-Embedded Metadata — Part 1: Architecture</td></tr>
+                <tr><td><code>aes41-2-2012-r2017-f.pdf</code></td><td>PDF</td><td>835 KB</td><td>AES41-2: MPEG-1 Layer II / MPEG-2 LSF Recoding Data Set</td></tr>
+                <tr><td><code>aes41-3-2012-r2017-f.pdf</code></td><td>PDF</td><td>544 KB</td><td>AES41-3: AAC & HE-AAC Embedded Metadata</td></tr>
+                <tr><td><code>aes41-4-2012-r2017-f.pdf</code></td><td>PDF</td><td>457 KB</td><td>AES41-4: Dolby E Embedded Metadata</td></tr>
+                <tr><td><code>aes41-5-2012-r2017-f.pdf</code></td><td>PDF</td><td>459 KB</td><td>AES41-5: EBU Loudness, True-Peak, and Downmix Metadata</td></tr>
+                <tr><td><code>AES41-r-AJM-20110325.pdf</code></td><td>PDF</td><td>237 KB</td><td>AES41 Embedded Metadata Working Paper by A. J. Mason</td></tr>
+                <tr><td><code>aes-r09-2008-f.pdf</code></td><td>PDF</td><td>329 KB</td><td>AES-R9-2008 Report: Considerations for Standardising Metadata Sets</td></tr>
+                <tr><td><code>iXML_schema_printv2b_120428.pdf</code></td><td>PDF</td><td>99 KB</td><td>iXML Schema Specification (Location Sound Metadata Payload)</td></tr>
+                <tr><td><code>pif-x220-revised-140501.docx</code></td><td>DOCX</td><td>245 KB</td><td>PIF AES-X220: Professional Audio Definition Model Review</td></tr>
+                <tr><td><code>pif-x220-revised-140501(1).docx</code></td><td>DOCX</td><td>245 KB</td><td>PIF AES-X220: <strong>second draft</strong> — differs from <code>pif-x220-revised-140501.docx</code> inside <code>word/document.xml</code>. Not a duplicate.</td></tr>
+                <tr><td><code>x98c10112014.docx</code></td><td>DOCX</td><td>475 KB</td><td>AES-X098C Draft Standard: Processing and Handling History</td></tr>
+                <tr><td><code>x98c10112014(1).docx</code></td><td>DOCX</td><td>475 KB</td><td>AES-X098C Draft Standard: <strong>second draft</strong> — differs from <code>x98c10112014.docx</code> in <code>word/document.xml</code>, <code>word/comments.xml</code> and three embedded images. Not a duplicate.</td></tr>
+                <tr><td><code>AES-x98c_2011-12-05MS.docx</code></td><td>DOCX</td><td>291 KB</td><td>AES-X098C Manuscript Draft Template</td></tr>
+                <tr><td><code>AES-x98c_2011-12-05MS(1).docx</code></td><td>DOCX</td><td>291 KB</td><td>AES-X098C Manuscript Draft Template: <strong>second draft</strong> — differs from <code>AES-x98c_2011-12-05MS.docx</code> in <code>word/document.xml</code> and <code>word/comments.xml</code>. Not a duplicate.</td></tr>
+                <tr><td><code>X230-Mic-Profile-ObjectList-180502 (1).xlsm.xlsx</code></td><td>XLSX</td><td>66 KB</td><td>AES-X230 Microphone Profile Object List Spreadsheet</td></tr>
+                <tr><td><code>X230-Mic-Profile-ObjectList-180502 (2).xlsm.xlsx</code></td><td>XLSX</td><td>66 KB</td><td>AES-X230 Microphone Profile Object List: <strong>second workbook</strong> — differs from <code>(1)</code> in <code>sharedStrings.xml</code>, <code>styles.xml</code>, <code>workbook.xml</code> and both worksheets. Not a duplicate.</td></tr>
+                <tr><td><code>18830.pdf</code></td><td>PDF</td><td>21.87 MB</td><td>JAES Vol. 12 No. 2 (1964) Journal Issue (Dynagroove, Tape Design)</td></tr>
+                <tr><td><code>Architecture_for_Blockchain.pdf</code></td><td>PDF</td><td>734 KB</td><td>Cloud Customer Architecture for Blockchain (CSCC / OMG Overview)</td></tr>
+                <tr><td><code>CREATe-Blockchain-2016-05.pdf</code></td><td>PDF</td><td>1.36 MB</td><td>CREATe Working Paper: Blockchain in the Music Industry</td></tr>
+                <tr><td><code>MS_619133_CBC_Telex.pdf</code></td><td>PDF</td><td>280 KB</td><td>Applied Electronics Commercial Quotation to CBC/Radio-Canada</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <div class="footer">
+        <p>Part of <strong>Sampler.Like.Audio</strong> · Written by Anthony P. Kuzub (APK) · Released under MIT License</p>
+    </div>
+</body>
+</html>
