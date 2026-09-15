@@ -28,9 +28,22 @@ services:
     environment:
       AES70_DEVICE_HOST: "${AES70_DEVICE_HOST:-}"
       AES70_DEVICE_PORT: "${AES70_DEVICE_PORT:-50014}"
+      # LOGGER STORAGE: this container's folder on the bench-wide log volume.
+      APKAUDIO_LOG_DIR: /logs/AES70-Dev
+
+    volumes:
+      - type: volume
+        source: apk-audio-logs
+        target: /logs
 
     stdin_open: true
     tty: true
+
+# LOGGER STORAGE — owned by DATABSE:volume:Log STORAGE, which must be up first.
+volumes:
+  apk-audio-logs:
+    name: apk-audio-logs
+    external: true
 
 networks:
   default:
