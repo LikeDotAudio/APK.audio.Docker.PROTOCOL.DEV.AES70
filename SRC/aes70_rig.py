@@ -3,9 +3,9 @@
 # MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 """Grade an AES70 controller against a device that actually answers.
 
-    python3 'APK:DOCKERS/PROTOCOL:DEV:AES70/SRC/aes70_rig.py'
-    python3 'APK:DOCKERS/PROTOCOL:DEV:AES70/SRC/aes70_rig.py' --no-container
-    python3 'APK:DOCKERS/PROTOCOL:DEV:AES70/SRC/aes70_rig.py' --port 50014
+    python3 'APK:PODS/PROTOCOL:DEV:AES70/SRC/aes70_rig.py'
+    python3 'APK:PODS/PROTOCOL:DEV:AES70/SRC/aes70_rig.py' --no-container
+    python3 'APK:PODS/PROTOCOL:DEV:AES70/SRC/aes70_rig.py' --port 50014
 
 WHAT THIS OWNS. Seven steps, each one asserting rather than printing, over the
 fixture in `aes70_device.py`. Before that file existed this repository had three
