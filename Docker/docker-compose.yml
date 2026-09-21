@@ -1,13 +1,21 @@
-# PROTOCOL:DEV:AES70 — the AES70 development workbench. One container.
-#     ./'APK:PODS/DockTor/SRC/docker scripts/up.sh'   # with the bench
+# PROTOCOL:DEV:AES70 — the AES70 development workbench. ONE CONTAINER IN THE
+# PROTOCOLS POD, not a stack of its own: POD:protocols/Docker/docker-compose.yml
+# `include:`s this file, and up.sh mounts the pod.
+#     ./'APK:PODS/APK:Docktor/K8/up.sh'                  # with the bench
+#     ./'APK:PODS/APK:Docktor/K8/compose.sh' protocols ps
 #     docker exec -it AES70-Dev bash
 #     docker exec -it AES70-Dev python3 -m pytest /opt/aes70/aes70py/tests -q
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe 10.0.0.42
 #     xdg-open http://127.0.0.1:3220/                    # the project site
-#     docker compose -f 'APK:PODS/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' up -d --build
+# THIS FILE ALONE still works and still lands in the pod's project, because the
+# `name:` below is the pod's:
+#     docker compose -f 'APK:PODS/POD:protocols/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' up -d --build
 
-name: aes70
-
+# ONE PROJECT WITH THE REST OF THE POD (`protocols`), so this container clumps
+# with the other protocol benches instead of opening a project of its own. The
+# pod root (POD:protocols/Docker/docker-compose.yml) `include:`s this file; the
+# name is repeated here so mounting THIS file alone lands in the same project.
+name: protocols
 services:
 
   aes70py-dev:
@@ -45,6 +53,9 @@ volumes:
     name: apk-audio-logs
     external: true
 
+# THE POD'S ONE NETWORK, declared identically in every protocol stack and at the
+# pod root — `include:` merges top-level sections, and identical is what makes
+# that merge a no-op. It used to be a private network named after this stack.
 networks:
   default:
-    name: aes70
+    name: protocols
