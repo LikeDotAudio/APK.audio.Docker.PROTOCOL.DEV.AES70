@@ -3,9 +3,9 @@
 # MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 """The smallest thing on this bench that ANSWERS OCP.1 rather than asking it.
 
-    python3 'APK:PODS/PROTOCOL:DEV:AES70/SRC/aes70_device.py'
-    python3 'APK:PODS/PROTOCOL:DEV:AES70/SRC/aes70_device.py' --port 50014
-    python3 'APK:PODS/PROTOCOL:DEV:AES70/SRC/aes70_device.py' --self-test
+    python3 'APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_device.py'
+    python3 'APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_device.py' --port 50014
+    python3 'APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_device.py' --self-test
 
 WHAT THIS OWNS, AND WHY IT HAD TO BE WRITTEN. This repository had three AES70
 implementations before this file and all three were CONTROLLERS -- the

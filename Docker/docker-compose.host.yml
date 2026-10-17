@@ -1,7 +1,7 @@
-# PROTOCOL:DEV:AES70 — host networking. The overlay for mDNS discovery.
+# PROTOCOL.DEV.AES70 — host networking. The overlay for mDNS discovery.
 #     docker compose \
-#       -f 'APK:PODS/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' \
-#       -f 'APK:PODS/PROTOCOL:DEV:AES70/Docker/docker-compose.host.yml' \
+#       -f 'APK:PODS/PROTOCOL.DEV.AES70/Docker/docker-compose.yml' \
+#       -f 'APK:PODS/PROTOCOL.DEV.AES70/Docker/docker-compose.host.yml' \
 #       up -d --build
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py discover
 # WHY IT EXISTS: multicast does not cross a docker bridge, so
@@ -21,7 +21,7 @@
 # THIS FILE DECLARES NO `name:`, DELIBERATELY: stacks.sh reports one row per
 # compose file carrying a top-level name:, so an overlay with one is read as a
 # stack in its own right — and since no verb drives an overlay directly, it
-# appeared as a second PROTOCOL:DEV:AES70 that was dark and undriven. The four
+# appeared as a second PROTOCOL.DEV.AES70 that was dark and undriven. The four
 # sibling overlays carry no name: for the same reason. An overlay takes the
 # project from the file it is merged onto.
 

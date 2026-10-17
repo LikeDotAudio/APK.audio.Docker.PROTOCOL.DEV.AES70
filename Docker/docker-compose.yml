@@ -1,5 +1,5 @@
-# PROTOCOL:DEV:AES70 — the AES70 development workbench. ONE CONTAINER IN THE
-# PROTOCOLS POD, not a stack of its own: POD:protocols/Docker/docker-compose.yml
+# PROTOCOL.DEV.AES70 — the AES70 development workbench. ONE CONTAINER IN THE
+# PROTOCOLS POD, not a stack of its own: POD.protocols/Docker/docker-compose.yml
 # `include:`s this file, and up.sh mounts the pod.
 #     ./'APK:PODS/APK:Docktor/K8/up.sh'                  # with the bench
 #     ./'APK:PODS/APK:Docktor/K8/compose.sh' protocols ps
@@ -9,11 +9,11 @@
 #     xdg-open http://127.0.0.1:3220/                    # the project site
 # THIS FILE ALONE still works and still lands in the pod's project, because the
 # `name:` below is the pod's:
-#     docker compose -f 'APK:PODS/POD:protocols/PROTOCOL:DEV:AES70/Docker/docker-compose.yml' up -d --build
+#     docker compose -f 'APK:PODS/POD.protocols/PROTOCOL.DEV.AES70/Docker/docker-compose.yml' up -d --build
 
 # ONE PROJECT WITH THE REST OF THE POD (`protocols`), so this container clumps
 # with the other protocol benches instead of opening a project of its own. The
-# pod root (POD:protocols/Docker/docker-compose.yml) `include:`s this file; the
+# pod root (POD.protocols/Docker/docker-compose.yml) `include:`s this file; the
 # name is repeated here so mounting THIS file alone lands in the same project.
 name: protocols
 services:
