@@ -5,6 +5,8 @@ One container in the protocols pod (`AES70-Dev`), built from a vendored copy of
 OCP.1 over TCP — plus three tools of our own that let that controller be graded
 against something that actually answers.
 
+**Wiki:** [Documentation/README.md](Documentation/README.md) — principles, architecture, delivery.
+
 ## Philosophy
 
 - **The vendored tree is a copy, not a fork.** `SRC/aes70py/` is upstream git
