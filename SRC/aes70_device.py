@@ -28,32 +28,20 @@ member. Every unknown method gets OCASTATUS_NOT_IMPLEMENTED rather than a
 guess, so a controller asking for something real gets a truthful "no" instead of
 an invented answer -- a fixture that lies is worse than no fixture.
 
-THREE FRAMES IN A RUST CRATE ARE A RECORDING OF THIS FILE'S OUTPUT, AND
-NOTHING SELECTS THAT CRATE WHEN THIS ONE CHANGES. `apkaudio-aes70`'s
-`mod tests` -- `APK:BareMetal/AUDIO/Audio:AES70/src/lib.rs` -- holds
-`RSP_MODEL_DESCRIPTION`, `RSP_GET_ROLE` and `RSP_NOT_IMPLEMENTED` as byte
-arrays captured off a TCP socket at 127.0.0.1:50014 answered by THIS PROGRAM,
-and its provenance block says so. The point of capturing them was the paragraph
-above: a codec bug shared by both ends cancels out, so the frames a parser is
-graded on must come from somewhere that does not use that parser.
+THREE FRAMES IN A RUST CRATE ARE A RECORDING OF THIS FILE'S OUTPUT.
+`apkaudio-aes70`'s `src/test_fixtures.rs` (PODS/POD.THICK/PLUGINS/PLUGIN.AES70)
+holds `RSP_MODEL_DESCRIPTION`, `RSP_GET_ROLE` and `RSP_NOT_IMPLEMENTED` as byte
+arrays captured off a TCP socket answered by THIS PROGRAM: a codec bug shared by
+both ends cancels out, so the frames a parser is graded on must come from
+somewhere that does not use that parser. Change a field width here and this
+fixture still answers and still self-tests while those arrays quietly become a
+recording of a device that no longer exists.
 
-So the identity strings here are load-bearing in a second repository position,
-and the FIELD WIDTHS are more load-bearing still. Change `DEVICE_NAME`, the
-role strings or the object numbers below and that crate's tests fail loudly,
-which is the easy case. Change how a width is written on the wire -- an
-OcaString's length prefix, a status byte's position -- and this fixture still
-answers, this file still self-tests, and three byte arrays over there quietly
-become a recording of a device that no longer exists.
-
-**Nothing catches that automatically.** The lane that would have selected the
-crate when this path changed was `check.sh comprotocols`, and `check.sh` was
-deleted with the rest of `.apk.scripts/` on 2026-09-10; there is no watch list
-left to add a row to. The coupling is held by this paragraph and by the
-provenance block in `lib.rs`, each naming the other. **If you change a field
-width here, re-capture those three frames** -- run this program, drive it with
-the crate's `CMD_*` requests, and paste what comes back -- and do not hand-edit
-the byte arrays to match, because a frame edited to agree with a parser is the
-shared-codec bug wearing a different hat. PLAN-904.01.
+`./.apk.scripts/check.sh aes70-frames` (a default lane) asks `handle_frame` the
+same three questions and fails on any byte that differs. **If it fails,
+re-capture those three frames** -- do not hand-edit the byte arrays to match,
+because a frame edited to agree with a parser is the shared-codec bug wearing a
+different hat. PLAN-904.01.
 
 WHERE IT LIVES AND WHY NOT NEXT DOOR. Beside the Dockerfile, never inside
 `aes70py/`. That tree is a verbatim upstream copy pinned by `upstream.json`, and

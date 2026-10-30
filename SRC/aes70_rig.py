@@ -36,9 +36,8 @@ habit.
 THE EXIT CODE IS THE VERDICT. 0 is all seven steps. 2 is the six wire steps
 holding with the seventh DECLINED because AES70-Dev is not up -- a person gets
 a non-zero and no false green. 1 is a step that actually FAILED, under either
-invocation. It was wired into check.sh as the `aes70-rig` lane (PLAN-664.01);
-check.sh was deleted with the rest of `.apk.scripts/` on 2026-09-10, so today
-nothing runs the rig automatically and the codes are for whoever runs it.
+invocation. It is the `aes70-rig` lane of `./.apk.scripts/check.sh` (PLAN-664.01),
+a default lane, which takes 2 as a pass and says the seventh was not graded.
 """
 
 import argparse
