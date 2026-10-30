@@ -1,7 +1,7 @@
 # PROTOCOL.DEV.AES70 — host networking. The overlay for mDNS discovery.
 #     docker compose \
-#       -f 'APK:PODS/PROTOCOL.DEV.AES70/Docker/docker-compose.yml' \
-#       -f 'APK:PODS/PROTOCOL.DEV.AES70/Docker/docker-compose.host.yml' \
+#       -f 'APK:PODS/POD.protocols/PROTOCOL.DEV.AES70/Docker/docker-compose.yml' \
+#       -f 'APK:PODS/POD.protocols/PROTOCOL.DEV.AES70/Docker/docker-compose.host.yml' \
 #       up -d --build
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py discover
 # WHY IT EXISTS: multicast does not cross a docker bridge, so
@@ -10,11 +10,19 @@
 # terminal node on host networking and keeps Protocol-nmos out of the NMOS
 # stack.
 # ⚠️ WHAT IT COSTS: under network_mode: host the container has the host
-#    interfaces, its loopback and every port on it. This container publishes and
-#    listens on nothing, so the exposure it adds is its ability to REACH — an
-#    AES70 controller on the host network can PATCH the gain of anything that
-#    answers OCP.1, which in plain TCP form carries no authentication at all.
+#    interfaces, its loopback and every port on it. Two exposures follow:
+#    - REACH: an AES70 controller on the host network can PATCH the gain of
+#      anything that answers OCP.1, which in plain TCP form carries no
+#      authentication at all.
+#    - THE SITE MIRROR: nginx in the image does `listen 3220` on every
+#      address, so under host networking the offline aes70py.org mirror is on
+#      the host's 0.0.0.0:3220, not the 127.0.0.1:3220 the base file publishes.
 #    Use this overlay for a discovery run and prefer the base file otherwise.
+# `ports: !reset []` BECAUSE THE BASE FILE PUBLISHES 3220 AND HOST MODE HAS
+# NOTHING TO PUBLISH: without the reset, `docker compose config` on the merged
+# pair still carries the 3220 mapping beside `network_mode: host`, which the
+# daemon either refuses or discards with a warning depending on its version.
+# The reset needs compose 2.24 or later (measured on 2.40.3, 2026-10-30).
 # `network_mode: host` DELETES THE `networks:` KEY, IT DOES NOT OVERRIDE IT:
 # compose refuses a service declaring both, and the base file declares its
 # network at the top level for exactly that reason, so no null is needed here.
@@ -29,3 +37,4 @@ services:
 
   aes70py-dev:
     network_mode: host
+    ports: !reset []
