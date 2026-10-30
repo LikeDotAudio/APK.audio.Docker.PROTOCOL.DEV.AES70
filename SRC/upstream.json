@@ -51,7 +51,8 @@
       "tests/test_smoke.py",
       "tests/test_types.py"
     ],
-    "measured": "74 passed in 0.60s, against commit b01eee8, Python 3.12.3, 2026-09-06"
+    "measured": "74 passed in 0.60s, against commit b01eee8, Python 3.12.3, 2026-09-06",
+    "remeasured": "80 passed in 0.54s, same commit and tree (vendored files unchanged since), Python 3.12.3, 2026-10-30, in a venv with promise + zeroconf + pytest. The count rose with no change to tests/; the 2026-09-06 figure is kept as recorded rather than corrected."
   },
   "three_versions_and_none_of_them_agree": {
     "_": "This is the reason the pin above names a COMMIT and not a version, and it is the trap to know about before 'upgrading' anything here. Upstream has three heads and they are mutually divergent — picking by version number picks the oldest code.",
