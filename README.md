@@ -97,3 +97,7 @@ The other six (`client_connection.py:122` stack passing,
 `make_control_class.py:175` `__repr__`, `property_event.py:11` callback
 signature, `command.py:31` slicing, `command.py:46`, `ocamultimap.py:36`) are
 notes on style or efficiency; no wrong output from them was found.
+
+<!-- wiki:smoke -->
+**Smoke test** — ✅ PASS 2/2 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+<!-- /wiki:smoke -->
