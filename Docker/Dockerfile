@@ -37,9 +37,15 @@ RUN apt-get update \
 # COPY offline documentation for Nginx site server on port 3220
 COPY ["site", "/var/www/html"]
 
-# Configure Nginx to serve site on port 3220 and run under unprivileged user
-RUN mkdir -p /var/www/html /etc/nginx/conf.d \
- && echo 'server { listen 3220; server_name _; root /var/www/html; index index.html; location / { try_files $uri $uri/ =404; } }' > /etc/nginx/conf.d/aes70-site.conf \
+# Configure Nginx to serve site on port 3220 and run under unprivileged user.
+# THE LISTEN ADDRESS IS FILLED IN AT START, from AES70_SITE_LISTEN: on the
+# bridge network nginx must listen on the container's own interface (0.0.0.0
+# inside the container; the compose publish keeps it on the host's 127.0.0.1),
+# but under docker-compose.host.yml the container IS the host stack, and a bare
+# `listen 3220` put the mirror on the host's 0.0.0.0:3220. The host overlay
+# sets 127.0.0.1. (LOOSE-protocol-dev-aes70-dockerfile)
+RUN mkdir -p /var/www/html /etc/nginx/conf.d /etc/nginx/templates \
+ && echo 'server { listen @LISTEN@:3220; server_name _; root /var/www/html; index index.html; location / { try_files $uri $uri/ =404; } }' > /etc/nginx/templates/aes70-site.conf \
  && rm -f /etc/nginx/sites-enabled/default \
  && sed -i 's#/run/nginx.pid#/tmp/nginx.pid#' /etc/nginx/nginx.conf \
  && sed -i 's#user www-data;# #g' /etc/nginx/nginx.conf
@@ -73,7 +79,7 @@ RUN python3 -m pip install --no-cache-dir --no-deps -e /opt/aes70/aes70py
 COPY ["aes70_probe.py", "/opt/aes70/aes70_probe.py"]
 
 RUN mkdir -p /var/log/nginx /var/lib/nginx /run/nginx /var/www/html \
- && chown -R "${APKAUDIO_UID}:${APKAUDIO_GID}" /opt/aes70 /var/log/nginx /var/lib/nginx /run/nginx /var/www/html
+ && chown -R "${APKAUDIO_UID}:${APKAUDIO_GID}" /opt/aes70 /var/log/nginx /var/lib/nginx /run/nginx /var/www/html /etc/nginx/conf.d
 USER aes70
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -85,4 +91,5 @@ EXPOSE 3220
 HEALTHCHECK --interval=60s --timeout=10s --start-period=5s --retries=3 \
   CMD ["python3", "-c", "import aes70, aes70.controller.tcp_connection"]
 
-CMD ["bash", "-c", "nginx 2>/dev/null || true; exec tail -f /dev/null"]
+ENV AES70_SITE_LISTEN=0.0.0.0
+CMD ["bash", "-c", "sed \"s/@LISTEN@/${AES70_SITE_LISTEN}/\" /etc/nginx/templates/aes70-site.conf > /etc/nginx/conf.d/aes70-site.conf; nginx 2>/dev/null || true; exec tail -f /dev/null"]
