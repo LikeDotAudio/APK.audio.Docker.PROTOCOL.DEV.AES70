@@ -35,7 +35,7 @@ against something that actually answers.
 | `Docker/Dockerfile` | Python 3.12 (upstream's floor), aes70py installed editable, `promise zeroconf pytest pytest-cov`, nginx for the mirror, non-root uid. |
 | `Docker/docker-compose.yml` | The `aes70py-dev` service in project `protocols`; publishes `127.0.0.1:3220`; mounts the external `apk-audio-logs` volume at `/logs`. Included by `POD.protocols/Docker/docker-compose.yml`. |
 | `Docker/docker-compose.host.yml` | Host-networking overlay for mDNS `discover` (multicast does not cross a bridge). Resets the 3220 publish; under it the mirror is on the host's `0.0.0.0:3220`. |
-| `DOCS/CONTRACTS.md` | Bus mailbox shape for this module (it publishes nothing today). |
+| `Documentation/CONTRACTS.md` | Bus mailbox shape for this module (it publishes nothing today). |
 
 The image carries `aes70_probe.py` only; the rig copies `aes70_device.py` in
 with `docker cp` for step 7. Every file is baked in — there is no bind mount, so
