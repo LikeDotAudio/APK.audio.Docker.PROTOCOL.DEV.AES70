@@ -1,4 +1,4 @@
-# APK:PODS/PROTOCOL.DEV.AES70 — the AES70 development workbench.
+# APK:PODS/POD.protocols/PROTOCOL.DEV.AES70 — the AES70 development workbench.
 # One target, one image: the AES70py source tree beside this file, installed
 # editable into a Python 3.12 runtime with its test suite and examples. What you
 # get is a shell you can develop an AES70 controller in, on a machine that does

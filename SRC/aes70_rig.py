@@ -3,9 +3,9 @@
 # MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 """Grade an AES70 controller against a device that actually answers.
 
-    python3 'APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_rig.py'
-    python3 'APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_rig.py' --no-container
-    python3 'APK:PODS/PROTOCOL.DEV.AES70/SRC/aes70_rig.py' --port 50014
+    python3 'APK:PODS/POD.protocols/PROTOCOL.DEV.AES70/SRC/aes70_rig.py'
+    python3 'APK:PODS/POD.protocols/PROTOCOL.DEV.AES70/SRC/aes70_rig.py' --no-container
+    python3 'APK:PODS/POD.protocols/PROTOCOL.DEV.AES70/SRC/aes70_rig.py' --port 50014
 
 WHAT THIS OWNS. Seven steps, each one asserting rather than printing, over the
 fixture in `aes70_device.py`. Before that file existed this repository had three
@@ -33,11 +33,12 @@ say you meant it, and it says so in the output. CLAUDE.md section 5: a missing
 path is a hard failure, and three production outages here came from the other
 habit.
 
-WIRED INTO check.sh AS `aes70-rig`, WHICH READS THE EXIT CODE. 0 is all seven
-steps. 2 is the six wire steps holding with the seventh DECLINED because
-AES70-Dev is not up -- the lane prints that reason and passes; a person still
-gets a non-zero and no false green. 1 is a step that actually FAILED, under
-either invocation, and the lane is red on it. PLAN-664.01.
+THE EXIT CODE IS THE VERDICT. 0 is all seven steps. 2 is the six wire steps
+holding with the seventh DECLINED because AES70-Dev is not up -- a person gets
+a non-zero and no false green. 1 is a step that actually FAILED, under either
+invocation. It was wired into check.sh as the `aes70-rig` lane (PLAN-664.01);
+check.sh was deleted with the rest of `.apk.scripts/` on 2026-09-10, so today
+nothing runs the rig automatically and the codes are for whoever runs it.
 """
 
 import argparse
@@ -75,9 +76,9 @@ _step = 0
 # The exit code for "every wire step held and the seventh was DECLINED", which
 # is what `--no-container` means. Non-zero, so a person running this by hand
 # still cannot read a partial run as a pass and `&& echo ok` still stays quiet;
-# distinguishable from 1, so `check.sh aes70-rig` can tell a declined seventh
-# step from a step that failed. A lane that could not tell them apart would be
-# green on a broken fixture every time AES70-Dev happened to be down.
+# distinguishable from 1, so a caller can tell a declined seventh step from a
+# step that failed. A lane that could not tell them apart would be green on a
+# broken fixture every time AES70-Dev happened to be down.
 NOT_GRADED = 2
 
 

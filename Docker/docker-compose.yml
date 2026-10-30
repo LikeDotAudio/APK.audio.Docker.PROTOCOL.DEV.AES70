@@ -1,8 +1,8 @@
 # PROTOCOL.DEV.AES70 — the AES70 development workbench. ONE CONTAINER IN THE
 # PROTOCOLS POD, not a stack of its own: POD.protocols/Docker/docker-compose.yml
 # `include:`s this file, and up.sh mounts the pod.
-#     ./'APK:PODS/APK:Docktor/K8/up.sh'                  # with the bench
-#     ./'APK:PODS/APK:Docktor/K8/compose.sh' protocols ps
+#     ./'APK:PODS/POD.manager/MANAGER.Docktor/K8/up.sh'                  # with the bench
+#     ./'APK:PODS/POD.manager/MANAGER.Docktor/K8/compose.sh' protocols ps
 #     docker exec -it AES70-Dev bash
 #     docker exec -it AES70-Dev python3 -m pytest /opt/aes70/aes70py/tests -q
 #     docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe 10.0.0.42
