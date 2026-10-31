@@ -42,6 +42,7 @@ Smoke (`.apk.scripts/smoke.py`): see [SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Ar
 - Upstream drift is not watched; re-pinning is manual.
 
 ## Delivered from the 2026-10-30 audit
+- **Fork patches offered upstream** — the four `APK fork:` fixes plus their 10 regression tests opened as https://github.com/AES70py/aes70py/pull/3 (2026-10-31, owner's go-ahead); `upstream.json` records `upstream_reported: true` and the PR. When it merges, re-extract and drop the carried patch-set.
 
 - **Tests as one local command** — new `SRC/test.sh`: rig wire steps on the host, `docker build` of the
   workbench image, the vendored upstream tests + fork regressions inside it, then the full seven-step rig

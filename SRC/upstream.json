@@ -20,7 +20,7 @@
   "fork": {
     "_": "WE CARRY A PATCH-SET. Owner's decision 2026-10-30 (LOOSE-controller-tcp-connection-18): fix these defects here, keep each one listed, marked `APK fork:` in the source and tested in tests/test_apk_fork.py, so a re-extraction can re-apply them and they can be offered upstream later. Nothing has been posted upstream.",
     "decided": "2026-10-30",
-    "upstream_reported": false,
+    "upstream_reported": true,
     "tests": "tests/test_apk_fork.py (ours, not in the sdist): 10 tests, 7 of which fail on the unpatched tree",
     "changes": [
       {
@@ -43,7 +43,9 @@
         "file": "tests/test_apk_fork.py",
         "fix": "new: one regression test per change above"
       }
-    ]
+    ],
+    "upstream_pr": "https://github.com/AES70py/aes70py/pull/3",
+    "reported": "2026-10-31"
   },
   "site_mirror": {
     "_": "PROVENANCE OF site/ — a mirror of the project's website, served by AES70-Site on 127.0.0.1:3220 so the workbench has documentation on a bench with no route to the internet. Taken with wget, not hand-edited apart from the one line named below.",
