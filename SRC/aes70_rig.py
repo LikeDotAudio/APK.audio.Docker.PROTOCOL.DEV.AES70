@@ -25,8 +25,12 @@ with `struct`, deliberately: the fixture must not be graded by the library it
 exists to grade, or a shared codec bug cancels out on both ends and the rig goes
 green on it. But a hand-rolled client agreeing with a hand-rolled server proves
 only that one person was consistent. Step 7 is the independent witness -- the
-real, unmodified, vendored aes70py driving the same fixture -- and it runs
-inside AES70-Dev because that is the only place aes70py is importable.
+real, vendored aes70py driving the same fixture. Where aes70py imports in
+THIS interpreter -- the image carries the rig, the fixture and the probe since
+the 2026-10-30 audit -- step 7 runs in-process against step 2's fixture:
+    docker run --rm aes70py-dev:local aes70_rig.py
+Run from the host, it still goes through `docker exec` into the running
+AES70-Dev (`AES70_CONTAINER` names another). `SRC/test.sh` runs both.
 
 A CONTAINER THAT IS NOT UP IS A FAILURE, NOT A SKIP. `--no-container` is how you
 say you meant it, and it says so in the output. CLAUDE.md section 5: a missing
@@ -41,6 +45,7 @@ a default lane, which takes 2 as a pass and says the seventh was not graded.
 """
 
 import argparse
+import importlib.util
 import os
 import struct
 import subprocess
@@ -52,11 +57,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEVICE = HERE / "aes70_device.py"
 
-# The container that carries the vendored library, and the path the Dockerfile
-# puts the probe at. Step 7 copies the fixture in beside it.
-CONTAINER = "AES70-Dev"
+# The container that carries the vendored library, and the paths the Dockerfile
+# puts the probe and the fixture at. The name is the compose `container_name`;
+# AES70_CONTAINER overrides it for a bench that runs the image under another.
+CONTAINER = os.environ.get("AES70_CONTAINER", "AES70-Dev")
 CONTAINER_PROBE = "/opt/aes70/aes70_probe.py"
 CONTAINER_DEVICE = "/opt/aes70/aes70_device.py"
+PROBE = HERE / "aes70_probe.py"
+
+
+def aes70py_importable():
+    """True when THIS interpreter can import the vendored library -- i.e. the
+    rig is running inside the image (`docker run --rm aes70py-dev:local
+    aes70_rig.py`), where fixture, probe and library sit side by side."""
+    return importlib.util.find_spec("aes70") is not None
 
 SYNC = 0x3B
 PDU_COMMAND_RESPONSE_REQUIRED = 1
@@ -285,6 +299,29 @@ def step_6_refusals(sock):
     ok("BadONo, NotImplemented, and the two (3,6) methods stay apart")
 
 
+def step_7_in_process(port):
+    """Step 7 where aes70py imports here: the probe drives the fixture step 2
+    already started, with no docker in between."""
+    step("the vendored aes70py controller drives the same fixture, in this image")
+    probe = subprocess.run(
+        [sys.executable, str(PROBE), "probe", "127.0.0.1", str(port)],
+        capture_output=True, text=True, timeout=120)
+    grade_probe(probe)
+
+
+def grade_probe(probe):
+    output = probe.stdout + probe.stderr
+    if probe.returncode != 0:
+        raise RigError(f"aes70py could not read the fixture:\n{output}")
+    for expected in (EXPECT_MANUFACTURER, EXPECT_NAME, *EXPECT_MEMBER_ROLES):
+        if expected not in output:
+            raise RigError(f"aes70py's output does not mention {expected!r}:\n"
+                           f"{output}")
+    ok("aes70py printed the manufacturer, the model and both object roles")
+    for line in output.strip().splitlines():
+        print(f"      {line}")
+
+
 def step_7_real_controller(port):
     step(f"the vendored aes70py controller drives the same fixture, in {CONTAINER}")
     running = subprocess.run(
@@ -316,16 +353,7 @@ def step_7_real_controller(port):
         ["docker", "exec", CONTAINER, "python3", CONTAINER_PROBE,
          "probe", "127.0.0.1", str(inner)],
         capture_output=True, text=True, timeout=120)
-    output = probe.stdout + probe.stderr
-    if probe.returncode != 0:
-        raise RigError(f"aes70py could not read the fixture:\n{output}")
-    for expected in (EXPECT_MANUFACTURER, EXPECT_NAME, *EXPECT_MEMBER_ROLES):
-        if expected not in output:
-            raise RigError(f"aes70py's output does not mention {expected!r}:\n"
-                           f"{output}")
-    ok("aes70py printed the manufacturer, the model and both object roles")
-    for line in output.strip().splitlines():
-        print(f"      {line}")
+    grade_probe(probe)
 
 
 def main():
@@ -355,6 +383,8 @@ def main():
             print("\nstep 7 — NOT RUN: --no-container was passed, so the "
                   "vendored\n         aes70py controller did not grade this "
                   "fixture.")
+        elif aes70py_importable():
+            step_7_in_process(port)
         else:
             step_7_real_controller(free_port())
     except RigError as exc:

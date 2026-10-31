@@ -75,8 +75,12 @@ RUN python3 -m pip install --no-cache-dir --upgrade pip \
 COPY ["aes70py", "/opt/aes70/aes70py"]
 RUN python3 -m pip install --no-cache-dir --no-deps -e /opt/aes70/aes70py
 
-# The probe. Kept OUT of the vendored tree deliberately.
-COPY ["aes70_probe.py", "/opt/aes70/aes70_probe.py"]
+# The probe, the stdlib fixture and the rig that grades them. Kept OUT of the
+# vendored tree deliberately. With all three beside the library the whole
+# seven-step rig runs in one throwaway container -- no running AES70-Dev, no
+# docker exec, no hard-coded container name:
+#     docker run --rm aes70py-dev:local python3 /opt/aes70/aes70_rig.py
+COPY ["aes70_probe.py", "aes70_device.py", "aes70_rig.py", "/opt/aes70/"]
 
 RUN mkdir -p /var/log/nginx /var/lib/nginx /run/nginx /var/www/html \
  && chown -R "${APKAUDIO_UID}:${APKAUDIO_GID}" /opt/aes70 /var/log/nginx /var/lib/nginx /run/nginx /var/www/html /etc/nginx/conf.d

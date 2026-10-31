@@ -93,5 +93,20 @@
     "git clone https://github.com/AES70py/aes70py.git && git -C aes70py checkout b01eee812bc4a56d83959bef98c5d9650de4a232 && rm -rf aes70py/.git",
     "curl -sLO https://files.pythonhosted.org/packages/source/a/aes70py/aes70py-1.0.3.tar.gz && tar xzf aes70py-1.0.3.tar.gz && cp -r aes70py-1.0.3/tests aes70py/tests",
     "find aes70py -name __pycache__ -type d -prune -exec rm -rf {} + && rm -rf aes70py/.pytest_cache"
-  ]
+  ],
+  "reference_controller": {
+    "_": "ONE REFERENCE OCP.1 CONTROLLER (decided 2026-10-30, architecture audit Duplication Control). The bench had three AES70 controllers sharing no codec. The vendored aes70py in this tree is the reference controller: it is the one the fixture aes70_device.py is graded against end to end (aes70_rig.py step 7). The others do not get their own codec rules; they are graded by the same fixture.",
+    "reference": "SRC/aes70py (this tree, pinned above), driven by SRC/aes70_probe.py",
+    "graded_by_fixture": [
+      {
+        "controller": "apkaudio-aes70 (PODS/POD.THICK/PLUGINS/PLUGIN.AES70, the bus agent that replaced the bare-metal AES70 agent)",
+        "how": "its src/test_fixtures.rs RSP_* frames are recordings of aes70_device.py, held by root check.sh lane aes70-frames"
+      },
+      {
+        "controller": "Documentation/🤝Standards and Protocols/Protocols/aes70/aes70_tester.py (root repo)",
+        "how": "a connectivity sniffer, not a controller library; run it against `python3 SRC/aes70_device.py` (port 50014) — the root owns whether it stays (handoff filed 2026-10-30)"
+      }
+    ],
+    "rule": "A new AES70 client on the bench either uses aes70py or is graded against aes70_device.py; it never brings a fourth codec that only it checks."
+  }
 }

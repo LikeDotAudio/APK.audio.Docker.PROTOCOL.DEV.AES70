@@ -9,9 +9,11 @@
 
 WHAT THIS OWNS, AND WHY IT HAD TO BE WRITTEN. This repository had three AES70
 implementations before this file and all three were CONTROLLERS -- the
-bare-metal agent under `APK:BareMetal/AUDIO/Audio:AES70/`, the connectivity
-probe `230_📐📡🤝 Standards and Protocols/Protocols/aes70/aes70_tester.py`, and
-`aes70_probe.py` next door. Every one of them opens a socket and asks a
+bus agent (then bare-metal, now `apkaudio-aes70` in PODS/POD.THICK/PLUGINS/
+PLUGIN.AES70), the connectivity probe `Documentation/🤝Standards and Protocols/
+Protocols/aes70/aes70_tester.py`, and `aes70_probe.py` next door. The vendored
+aes70py is the bench's REFERENCE controller; the others are graded against this
+fixture (`upstream.json` `reference_controller`). Every one of them opens a socket and asks a
 question, and on 2026-09-06 a full sweep of this bench found no address
 anywhere that answers one (PLAN-578.01). A controller graded against nothing is
 a controller nobody has ever seen work. This is the other end of the wire.

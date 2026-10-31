@@ -8,9 +8,10 @@ repo [README](../../README.md).
 ## What it is
 
 One container, `AES70-Dev`, in the `protocols` compose project: Python 3.12 with the vendored AES70py
-controller installed editable, its test suite, an nginx mirror of aes70py.org, and our probe. Beside it in
-the checkout (not in the image): a stdlib-only OCP.1 device fixture and a seven-step rig that grades the
-controller against it.
+controller installed editable, its test suite, an nginx mirror of aes70py.org, our probe, a stdlib-only OCP.1 device
+fixture and the seven-step rig that grades the controller against it. The vendored aes70py is the bench's
+reference OCP.1 controller (`SRC/upstream.json` `reference_controller`). `SRC/test.sh` is every check
+this repo owns as one command.
 
 ## Use
 
@@ -19,6 +20,8 @@ docker exec -it AES70-Dev python3 -m pytest /opt/aes70/aes70py/tests -q    # ups
 docker exec -it AES70-Dev python3 /opt/aes70/aes70_probe.py probe 10.0.0.42
 python3 SRC/aes70_device.py [--port 50014] | --self-test                    # the fixture
 python3 SRC/aes70_rig.py [--no-container]                                    # the grader
+docker run --rm aes70py-dev:local python3 /opt/aes70/aes70_rig.py            # all seven, no AES70-Dev
+SRC/test.sh [--no-docker]                                                    # every check, one command
 xdg-open http://127.0.0.1:3220/                                              # the mirror
 ```
 
@@ -31,7 +34,7 @@ mDNS `discover` needs host networking:
 |---|---|
 | `SRC/aes70_probe.py` | `reach` opens a TCP socket; `probe` connects aes70py's `TCPConnection`, reads DeviceManager identity and the root block's members; `discover` browses `_oca._tcp.local.` with zeroconf. Target from args, else `AES70_DEVICE_HOST`/`AES70_DEVICE_PORT` |
 | `SRC/aes70_device.py` | `socketserver.ThreadingTCPServer`; `Ocp1Connection` reads OCP.1 frames, `handle_frame()` → `parse_commands()` → `dispatch(ono, level, index)` → `build_response()`. Objects: DeviceManager ONo 1, root block 100, Gain 101, Mute 102. Unknown method → `NotImplemented`, unknown object → `BadONo`. Keepalives echoed |
-| `SRC/aes70_rig.py` | Starts the fixture on a free port, then: 1 codec self-test, 2 listening, 3 keepalive, 4 identity, 5 enumerate members, 6 refusals — all on a raw socket — and 7 `docker cp` the fixture into `AES70-Dev` and drive it with the real aes70py |
+| `SRC/aes70_rig.py` | Starts the fixture on a free port, then: 1 codec self-test, 2 listening, 3 keepalive, 4 identity, 5 enumerate members, 6 refusals — all on a raw socket — and 7 drive the fixture with the real aes70py — in-process when aes70py imports (inside the image), else `docker cp` into the running `AES70-Dev` (`AES70_CONTAINER` overrides the name) |
 | `SRC/aes70py/` | upstream controller (`src/aes70/`), examples, tests; pin in `SRC/upstream.json` |
 | `SRC/site/` | wget mirror of aes70py.org, served by nginx on 3220 |
 
