@@ -20,9 +20,9 @@ checkout it is the library. Picking the wrong one looks exactly like a device
 that is not there.
 `discover` IS OURS AND NOT THE LIBRARY: aes70py declares `zeroconf` in
 pyproject.toml and imports it nowhere, so mDNS discovery is not something the
-library does. Kept here rather than patched upstream, because aes70py/ is a
-verbatim copy and a file of ours inside it is what makes the next
-re-extraction lose work.
+library does. Kept here rather than patched upstream, because aes70py/ carries
+only the bug fixes listed under `fork` in upstream.json, and a tool of ours
+inside it is what makes the next re-extraction lose work.
 MULTICAST DOES NOT CROSS A BRIDGE, so `discover` finds nothing under the default
 compose networking and says so rather than printing an empty list.
 docker-compose.host.yml is the overlay that gives it a link to listen on.

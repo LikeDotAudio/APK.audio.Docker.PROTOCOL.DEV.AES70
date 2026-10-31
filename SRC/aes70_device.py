@@ -44,8 +44,9 @@ because a frame edited to agree with a parser is the shared-codec bug wearing a
 different hat. PLAN-904.01.
 
 WHERE IT LIVES AND WHY NOT NEXT DOOR. Beside the Dockerfile, never inside
-`aes70py/`. That tree is a verbatim upstream copy pinned by `upstream.json`, and
-a file of ours in it is what makes the next re-extraction lose work. Upstream's
+`aes70py/`. That tree is an upstream copy pinned by `upstream.json` whose only
+changes are the bug fixes listed under its `fork`; a tool of ours in it is what
+makes the next re-extraction lose work. Upstream's
 own pyproject.toml excludes a directory called `aes70-device-emulator` from its
 sdist and that directory is in no public tree -- the exclusion names something
 that cannot be fetched, which is exactly why this file exists.

@@ -1,5 +1,5 @@
 {
-  "_": "PROVENANCE OF aes70py/ — this file is the pin, and nothing else in the repository records it. The vendored tree beside it is a verbatim copy of somebody else's source; without this file a later session cannot tell what it is a copy OF, and re-extracting it becomes guesswork. Re-extraction procedure is in `extract`, and it is exact rather than approximate on purpose.",
+  "_": "PROVENANCE OF aes70py/ — this file is the pin, and nothing else in the repository records it. The vendored tree beside it is a copy of somebody else's source plus the small patch-set listed under `fork`; without this file a later session cannot tell what it is a copy OF, and re-extracting it becomes guesswork. Re-extraction procedure is in `extract`, and it is exact rather than approximate on purpose.",
   "project": "AES70py",
   "what": "Pure-Python controller implementation of AES70 / OCA (Open Control Architecture), speaking OCP.1 over TCP. MIT.",
   "site": "https://aes70py.org/",
@@ -10,12 +10,40 @@
   ],
   "license": "MIT",
   "vendored": {
-    "src": "git main, verbatim, including examples/, main.py, Makefile, Pipfile",
+    "src": "git main, verbatim apart from the files listed under `fork`, including examples/, main.py, Makefile, Pipfile",
     "commit": "b01eee812bc4a56d83959bef98c5d9650de4a232",
     "committed": "2026-01-29T11:48:50+01:00",
     "subject": "add change",
     "declared_version": "1.0.2",
     "extracted": "2026-09-06"
+  },
+  "fork": {
+    "_": "WE CARRY A PATCH-SET. Owner's decision 2026-10-30 (LOOSE-controller-tcp-connection-18): fix these defects here, keep each one listed, marked `APK fork:` in the source and tested in tests/test_apk_fork.py, so a re-extraction can re-apply them and they can be offered upstream later. Nothing has been posted upstream.",
+    "decided": "2026-10-30",
+    "upstream_reported": false,
+    "tests": "tests/test_apk_fork.py (ours, not in the sdist): 10 tests, 7 of which fail on the unpatched tree",
+    "changes": [
+      {
+        "file": "src/aes70/controller/tcp_connection.py",
+        "fix": "handle_client_recv(): the receive thread broke out on OSError/EOF without cleanup(), so a command in flight stayed in _pending_commands and its future never settled. It now reports the OSError via error() and always ends in close(), which rejects every pending command."
+      },
+      {
+        "file": "src/aes70/controller/tcp_connection.py",
+        "fix": "cleanup()/close(): the except branch did `'error closing connection: ' + sys.exception()` (str + exception, TypeError). Both now share _close_socket(), which prints the OSError."
+      },
+      {
+        "file": "src/aes70/ocp1/command.py",
+        "fix": "param_count is OCP.1's Uint8: __init__ refuses values outside 0..255 with a clear ValueError, and encode_to packs it with '!B' (was `dst[pos] = param_count`, a ValueError deep in encoding above 255)."
+      },
+      {
+        "file": "src/aes70/ocp1/string16.py",
+        "fix": "Encode as UTF-16 code units (surrogate pairs above U+FFFF, count includes both halves, as aes70.js does) instead of packing ord(char) as '!H' (struct.error above U+FFFF). Also register encoded_length (missing, so EncodedArguments raised AttributeError sizing a String16 argument) and the real decode_length (encoded_length had been registered under that name)."
+      },
+      {
+        "file": "tests/test_apk_fork.py",
+        "fix": "new: one regression test per change above"
+      }
+    ]
   },
   "site_mirror": {
     "_": "PROVENANCE OF site/ — a mirror of the project's website, served by AES70-Site on 127.0.0.1:3220 so the workbench has documentation on a bench with no route to the internet. Taken with wget, not hand-edited apart from the one line named below.",

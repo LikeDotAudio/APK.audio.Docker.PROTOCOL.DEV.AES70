@@ -6,16 +6,22 @@ The principles this workbench keeps, each pointed at the code that keeps it. Eco
 
 ← [Wiki home](../README.md)
 
-## The vendored tree is a copy, not a fork
+## The vendored tree is a fork, and every change is on a list
 
 `SRC/aes70py/` is upstream git `main` at the commit pinned in `SRC/upstream.json` (`vendored.commit`),
-verbatim, with the 1.0.3 sdist tests beside it. Nothing of ours goes inside it; the probe is copied into
-the image separately (`COPY ["aes70_probe.py", …]` in `Docker/Dockerfile`).
+with the 1.0.3 sdist tests beside it, plus a patch-set of bug fixes the owner chose to make here
+(2026-10-30) rather than wait on upstream. The patch-set is recorded three ways so it survives a re-pin
+and can be offered upstream later: `upstream.json` → `fork.changes` lists each file and why, every changed
+spot carries an `APK fork:` comment, and `tests/test_apk_fork.py` holds one test per fix (7 of its 10 fail
+on the unpatched tree). What it fixes: the receive thread in `controller/tcp_connection.py` now always ends
+in `close()`, so a command in flight when the peer goes away is rejected instead of never settling;
+`cleanup()` no longer raises `TypeError` on a socket close error; `ocp1/command.py` refuses a parameter
+count above 255 (OCP.1's Uint8); `ocp1/string16.py` writes characters above U+FFFF as surrogate pairs and
+can be sized as an argument. Our tools stay beside the tree, never inside it: the probe is copied into the
+image separately (`COPY ["aes70_probe.py", …]` in `Docker/Dockerfile`).
 
-**Where this costs us:** known defects in the vendored controller stay unfixed here by design —
-`tcp_connection.py:17` exits the receive thread on `OSError` without `cleanup()` (a command in flight never
-settles), `tcp_connection.py:42` concatenates a string and an exception (`TypeError`), and `string16.py`
-packs each character as `!H`. Whether to fork or report upstream is the owner's call.
+**Where this costs us:** a re-extraction from upstream must re-apply `fork.changes` (or confirm upstream
+fixed them) and re-run `tests/test_apk_fork.py`. Nothing has been posted upstream.
 
 ## The fixture must not share a codec with what it grades
 

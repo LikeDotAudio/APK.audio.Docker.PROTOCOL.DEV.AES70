@@ -9,11 +9,14 @@ against something that actually answers.
 
 ## Philosophy
 
-- **The vendored tree is a copy, not a fork.** `SRC/aes70py/` is upstream git
-  `main` at the commit pinned in `SRC/upstream.json`, verbatim, with the test
-  suite from the 1.0.3 PyPI sdist added beside it. Nothing of ours goes inside
-  it; a file or a fix of ours there is what the next re-extraction loses.
-  Upstream's own `TODO` markers stay in it for the same reason (see below).
+- **The vendored tree is a fork, and every change is on a list.**
+  `SRC/aes70py/` is upstream git `main` at the commit pinned in
+  `SRC/upstream.json`, with the test suite from the 1.0.3 PyPI sdist beside it,
+  plus a small patch-set of bug fixes (owner's decision, 2026-10-30). Each fix
+  is marked `APK fork:` in the source, has a test in
+  `tests/test_apk_fork.py`, and is listed under `fork` in `SRC/upstream.json`,
+  so a re-extraction knows what to re-apply and the patches can go upstream
+  later. Nothing else of ours goes inside it; tools stay beside it.
 - **The fixture must not share a codec with what it grades.**
   `aes70_device.py` is standard-library only and writes the OCP.1 field widths
   out from AES70-3, so a codec bug in aes70py cannot cancel out on both ends.
@@ -77,28 +80,30 @@ step-7 check, done outside the container.
 - **65000** — upstream's examples, and the probe's fallback outside the
   container. Neither 50014 nor 65000 is IANA-registered.
 
-## Upstream markers kept verbatim
+## Fork patch-set (and the upstream markers left alone)
 
-`grep -rnE "\b(TODO|FIXME|XXX)\b" SRC` finds nine, all inside the vendored
-`SRC/aes70py/src/aes70/`. They are upstream's, and they are left unedited here
-because the tree is a copy; a fix belongs upstream and arrives with a re-pin.
-The three with behaviour measured here:
+The fork fixes the defects measured here, each marked `APK fork:` in the code
+and covered by `SRC/aes70py/tests/test_apk_fork.py` (7 of its 10 tests fail on
+the unpatched upstream tree):
 
-- `controller/tcp_connection.py:18` — on `OSError` or EOF the receive thread
-  `break`s without calling `cleanup()`, so a command in flight when the peer
-  closes stays in `_pending_commands` and its future never settles (measured:
-  one pending, `done() == False`, 1.5 s after the peer closed a socketpair).
-- `ocp1/command.py:43` — `param_count` is written as one byte with
-  `dst[pos] = ...`; above 255 that raises `ValueError: byte must be in
-  range(0, 256)` rather than encoding.
-- `ocp1/string16.py:6` — each character is packed as one `!H`, so a
-  character above U+FFFF (an emoji in a role name) raises `struct.error`
-  instead of encoding as a surrogate pair.
+- `controller/tcp_connection.py` — the receive thread used to `break` on
+  `OSError` or EOF without `cleanup()`, so a command in flight when the peer
+  closed never settled. It now always ends in `close()`, which rejects every
+  pending command with `Exception('closed')`.
+- `controller/tcp_connection.py` `cleanup()` — its error path concatenated a
+  string and an exception (`TypeError`); it now prints the `OSError`.
+- `ocp1/command.py` — `param_count` is OCP.1's one-byte Uint8; a count above
+  255 is now refused at construction with a clear `ValueError` instead of
+  failing inside `encode_to`.
+- `ocp1/string16.py` — characters above U+FFFF are written as a UTF-16
+  surrogate pair (as aes70.js does) instead of raising `struct.error`; the type
+  also gained the `encoded_length` that `EncodedArguments` needs to size a
+  `String16` argument (FindObjectsByRole and friends raised `AttributeError`).
 
-The other six (`client_connection.py:122` stack passing,
-`make_control_class.py:175` `__repr__`, `property_event.py:11` callback
-signature, `command.py:31` slicing, `command.py:46`, `ocamultimap.py:36`) are
-notes on style or efficiency; no wrong output from them was found.
+Upstream's own style/efficiency `TODO` markers (`client_connection.py` stack
+passing, `make_control_class.py` `__repr__`, `property_event.py` callback
+signature, `command.py` slicing, `ocamultimap.py`) are left as they are; no
+wrong output from them was found. Nothing has been posted upstream yet.
 
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 2/2 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
