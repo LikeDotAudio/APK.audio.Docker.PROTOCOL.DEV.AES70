@@ -56,3 +56,6 @@ Smoke (`.apk.scripts/smoke.py`): see [SMOKE.md](../%F0%9F%A7%A9Manual%20and%20Ar
   the vendored aes70py is the reference; `apkaudio-aes70` (PLUGIN.AES70) is graded by fixture recordings
   (root `check.sh aes70-frames`); the root's `aes70_tester.py` is a sniffer to be run against the fixture or
   retired (handoff to the root repo filed). `aes70_device.py` header no longer names the retired bare-metal path.
+
+## Releases
+- **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.

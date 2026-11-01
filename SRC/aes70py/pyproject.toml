@@ -1,6 +1,6 @@
 [project]
 name = "aes70py"
-version = "1.0.2"
+version = "2.0.0"
 authors = [
   { name="William Welliver", email="william@welliver.org" },
   { name="Arne Goedeke", email="arne@deuso.de" }
