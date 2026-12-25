@@ -3,7 +3,7 @@
 How to use the AES70 workbench and how it works inside. Commands and measured results are also in the
 repo [README](../../README.md).
 
-← [Wiki home](../README.md)
+← [Wiki home](../README.md) · [Contracts](../%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md)
 
 ## What it is
 

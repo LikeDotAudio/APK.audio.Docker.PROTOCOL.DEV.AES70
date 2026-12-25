@@ -1,5 +1,7 @@
 # PROTOCOL.DEV.AES70 — the AES70 development workbench
 
+**Documentation:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 One container in the protocols pod (`AES70-Dev`), built from a vendored copy of
 [AES70py](https://aes70py.org/) — a pure-Python AES70 / OCA controller speaking
 OCP.1 over TCP — plus three tools of our own that let that controller be graded
@@ -40,7 +42,7 @@ against something that actually answers.
 | `Docker/Dockerfile` | Python 3.12 (upstream's floor), aes70py installed editable, `promise zeroconf pytest pytest-cov`, nginx for the mirror, non-root uid. |
 | `Docker/docker-compose.yml` | The `aes70py-dev` service in project `protocols`; publishes `127.0.0.1:3220`; mounts the external `apk-audio-logs` volume at `/logs`. Included by `POD.protocols/Docker/docker-compose.yml`. |
 | `Docker/docker-compose.host.yml` | Host-networking overlay for mDNS `discover` (multicast does not cross a bridge). Resets the 3220 publish and sets `AES70_SITE_LISTEN=127.0.0.1`, so the mirror stays on the host's loopback. |
-| `Documentation/CONTRACTS.md` | Bus mailbox shape for this module (it publishes nothing today). |
+| `Documentation/CONTRACTS.md` | Pointer to the contracts page. |
 
 The image carries `aes70_probe.py` only; the rig copies `aes70_device.py` in
 with `docker cp` for step 7. Every file is baked in — there is no bind mount, so
@@ -103,7 +105,7 @@ the unpatched upstream tree):
 Upstream's own style/efficiency `TODO` markers (`client_connection.py` stack
 passing, `make_control_class.py` `__repr__`, `property_event.py` callback
 signature, `command.py` slicing, `ocamultimap.py`) are left as they are; no
-wrong output from them was found. Nothing has been posted upstream yet.
+wrong output from them was found. The patch-set is offered upstream as AES70py/aes70py pull request 3 (`SRC/upstream.json` `fork.upstream_pr`).
 
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 2/2 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)

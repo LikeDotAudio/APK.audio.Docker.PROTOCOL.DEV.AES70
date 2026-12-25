@@ -21,7 +21,7 @@ can be sized as an argument. Our tools stay beside the tree, never inside it: th
 image separately (`COPY ["aes70_probe.py", …]` in `Docker/Dockerfile`).
 
 **Where this costs us:** a re-extraction from upstream must re-apply `fork.changes` (or confirm upstream
-fixed them) and re-run `tests/test_apk_fork.py`. Nothing has been posted upstream.
+fixed them) and re-run `tests/test_apk_fork.py`. The patch is offered upstream as AES70py/aes70py pull request 3.
 
 ## The fixture must not share a codec with what it grades
 
